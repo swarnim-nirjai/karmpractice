@@ -18,7 +18,7 @@ const REWIND_SPEED = 20000; // px of line per second when the reader goes back
  * keeps its pen just ahead of the reader (forwards and backwards), and reports which page is
  * in view and which way the site reads. Returns a function that undoes all of it.
  */
-export function createEngine(track, { privacy, onActive, onNight, onMode }) {
+export function createEngine(track, { privacy, onActive = () => {}, onNight = () => {}, onMode = () => {} }) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const chapters = [...track.querySelectorAll(".chapter")];
   const blocks = [...track.querySelectorAll(".block")];

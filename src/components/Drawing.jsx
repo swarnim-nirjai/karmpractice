@@ -9,7 +9,7 @@ export default function Drawing({ name, label, className = "", exit, reverse = f
   return (
     <div
       className={`art ${className}`.trim()}
-      style={{ aspectRatio: `${w} / ${h}` }}
+      style={{ aspectRatio: `${w} / ${h}`, "--ar": (w / h).toFixed(4) }}
       data-art="drawing"
       data-draw={name}
       data-exit={exit}

@@ -25,7 +25,11 @@ const STORY = [
   { src: lamp, alt: "Painting: a lamp whose glass holds the KARM spiral." },
 ];
 
-export default function Home() {
+/**
+ * The opening page: the logo, the halfway point and the three questions. On the KARM journey
+ * the story follows in the same chapter; on its own the story has the Stories page.
+ */
+export default function Home({ story = false }) {
   return (
     <section className="chapter" id="home" aria-labelledby="home-title">
       <div className="block home">
@@ -55,6 +59,15 @@ export default function Home() {
         </p>
       </div>
 
+      {story && <Story />}
+    </section>
+  );
+}
+
+/** The story: its own heading, then one painting and one sentence at a time. */
+function Story() {
+  return (
+    <>
       {/* The story opens as a section of its own, then one painting at a time. */}
       <div className="block story-intro">
         <h2 className="display" id="story-title">Picture this…</h2>
@@ -75,6 +88,15 @@ export default function Home() {
           </div>
         </div>
       ))}
+    </>
+  );
+}
+
+/** The story as a page of its own. */
+export function Stories() {
+  return (
+    <section className="chapter" id="stories" aria-labelledby="story-title">
+      <Story />
     </section>
   );
 }

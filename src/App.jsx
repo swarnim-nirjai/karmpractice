@@ -1,43 +1,51 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createEngine } from "./engine/index.js";
-import { isStack } from "./engine/mode.js";
-import TopBar from "./components/TopBar.jsx";
+import SiteHeader from "./components/SiteHeader.jsx";
 import Thread from "./components/Thread.jsx";
-import Dock from "./components/Dock.jsx";
 import PrivacyNotice from "./components/PrivacyNotice.jsx";
-import Home from "./sections/Home.jsx";
+import Home, { Stories } from "./sections/Home.jsx";
 import About from "./sections/About.jsx";
 import Why from "./sections/Why.jsx";
 import Practice from "./sections/Practice.jsx";
 import Book from "./sections/Book.jsx";
 import Engage from "./sections/Engage.jsx";
-import { CHAPTERS } from "./site.js";
+import { PageChapters, interceptLinks, pageFor, usePath } from "./pages.js";
 
-const PAGES = { home: Home, about: About, why: Why, practice: Practice, book: Book, engage: Engage };
+const CHAPTERS = { home: Home, stories: Stories, why: Why, practice: Practice, book: Book, about: About, engage: Engage };
+const SITE_TITLE = "KARM Practice · Knowledge and Research Mobilisation";
 
 export default function App() {
-  const track = useRef(null);
+  const page = pageFor(usePath());
   const privacy = useRef(null);
-  const [active, setActive] = useState(0);
-  const [night, setNight] = useState(false);
-  const [stack, setStack] = useState(isStack);
 
-  useEffect(() => createEngine(track.current, { privacy: privacy.current, onActive: setActive, onNight: setNight, onMode: setStack }), []);
+  useEffect(interceptLinks, []);
+  useEffect(() => {
+    document.title = page.path === "/" ? SITE_TITLE : `${page.title || page.label} · KARM Practice`;
+  }, [page]);
 
   return (
-    <>
-      {/* Skips the opening page to the first page after it. */}
-      <a className="skip" href={`#${CHAPTERS[1].id}`}>Skip to content</a>
-      <TopBar active={active} />
-      <main className="track" ref={track} tabIndex={-1}>
-        <Thread />
-        {CHAPTERS.map(({ id }) => {
-          const Page = PAGES[id];
-          return <Page key={id} />;
-        })}
-      </main>
-      <Dock active={active} night={night} stack={stack} />
+    <PageChapters.Provider value={page.chapters}>
+      <a className="skip" href="#main">Skip to content</a>
+      <SiteHeader page={page} />
+      {/* A new page gets a fresh line: keyed by its path, the track and its engine start again. */}
+      <LinePage key={page.path} chapters={page.chapters} privacy={privacy} />
       <PrivacyNotice ref={privacy} />
-    </>
+    </PageChapters.Provider>
+  );
+}
+
+/** A page of chapters, read downwards, with the one line drawn through them. */
+function LinePage({ chapters, privacy }) {
+  const track = useRef(null);
+  useEffect(() => createEngine(track.current, { privacy: privacy.current }), [privacy]);
+  return (
+    <main className="track" id="main" ref={track} tabIndex={-1}>
+      <Thread />
+      {chapters.map((id) => {
+        if (id === "story") return null; // the story is told inside the home chapter
+        const Chapter = CHAPTERS[id];
+        return <Chapter key={id} story={id === "home" && chapters.includes("story")} />;
+      })}
+    </main>
   );
 }

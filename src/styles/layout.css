@@ -40,13 +40,21 @@
 /* Phones and portrait screens: the same pages, read downwards. The line runs down the left margin. */
 html.stack { height: auto; overflow-x: hidden; overflow-y: auto; }
 html.stack body { height: auto; overflow: visible; }
-html.stack .track { position: relative; inset: auto; display: block; overflow: visible; padding: var(--top) 0 104px; font-size: 16px; }
+html.stack .track { position: relative; inset: auto; display: block; max-width: 860px; margin: 0 auto; overflow: visible; padding: var(--top) 0 48px; font-size: 16px; }
 html.stack .chapter { display: block; height: auto; padding: 0; }
-html.stack .chapter--night { padding: 6px 0; }
+html.stack .chapter--night { padding: 6px 0; box-shadow: 0 0 0 100vmax var(--night); clip-path: inset(0 -100vmax); } /* the night runs the full width of the screen */
 html.stack .block { display: block; width: auto; padding: 30px 22px 30px 50px; margin: 0; font-size: 1em; }
 html.stack .block > * + * { margin-top: 16px; }
 html.stack .block.row > .art, html.stack .art { width: 100%; height: auto; max-height: none; margin: 26px 0 38px; }
 html.stack .rv { transform: translateY(18px); }
+
+/* Wider screens read the same downwards page, in a centred column with a little more room. */
+@media (min-width: 900px) {
+  html.stack .track { font-size: 17px; }
+  html.stack .block { padding: 40px 40px 40px 72px; }
+  /* A drawing keeps its proportions and fits in the window, beside the text rather than towering over it. */
+  html.stack .block.row > .art, html.stack .block .art { width: min(100%, 600px, calc((100vh - 240px) * var(--ar, 1))); }
+}
 html.stack .rv.in { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {

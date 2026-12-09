@@ -15,7 +15,8 @@
 .privacy__columns ul { margin: 0 0 1em; padding-left: 1.2em; list-style: disc; }
 .privacy__columns li { margin-bottom: .4em; }
 
-/* Phones: a sheet from the bottom of the screen that scrolls down. */
-html.stack .privacy { width: 100vw; height: auto; max-height: 90dvh; margin: auto auto 0; border-radius: 20px 20px 0 0; }
+/* Read downwards: a centred sheet that scrolls down; on phones, rising from the bottom of the screen. */
+html.stack .privacy { width: min(780px, calc(100vw - 32px)); height: auto; max-height: 86dvh; margin: auto; }
+@media (max-width: 720px) { html.stack .privacy { width: 100vw; max-height: 90dvh; margin: auto auto 0; border-radius: 20px 20px 0 0; } }
 html.stack .privacy__sheet { height: auto; max-height: 90dvh; padding: 20px 22px 26px; }
 html.stack .privacy__columns { columns: auto; overflow-x: hidden; overflow-y: auto; }

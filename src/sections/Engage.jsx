@@ -2,6 +2,7 @@ import Button from "../components/Button.jsx";
 import Drawing from "../components/Drawing.jsx";
 import { JourneyForm, SignupForm } from "../components/Forms.jsx";
 import { MAILTO } from "../site.js";
+import { useHref } from "../pages.js";
 import "./Engage.css";
 
 const WAYS = [
@@ -11,6 +12,7 @@ const WAYS = [
 ];
 
 export default function Engage() {
+  const start = useHref("#home");
   return (
     <section className="chapter" id="engage" aria-labelledby="engage-title">
       <div className="block row engage-a">
@@ -47,7 +49,7 @@ export default function Engage() {
         <footer className="foot">
           <span className="foot__name">KARM Practice</span>
           <p>Knowledge and Research Mobilisation. Publication is only the halfway point.</p>
-          <p><a href="#privacy">Privacy notice</a> · <a href="#home">Back to the start</a></p>
+          <p><a href="#privacy">Privacy notice</a> · <a href={start}>Back to the start</a></p>
           <p className="foot__legal">© 2026 Meenakshi Bharti</p>
         </footer>
       </div>

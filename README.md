@@ -2,7 +2,7 @@
 
 The website of **KARM Practice** (Knowledge and Research Mobilisation) by Meenakshi Bharti.
 
-The whole site is drawn as one continuous hand-drawn line. On wide screens the pages sit side by side and the site moves sideways; on phones and portrait screens the same pages read downwards. As the reader moves, the line draws each page’s original illustration, and it stays connected going forwards and backwards.
+The site has six pages, chosen from a glass navigation bar at the top: Home, KARM, Practice, Stories, About and Chat. Every page reads downwards, and on each one a continuous hand-drawn line draws the page’s original illustrations as the reader scrolls, staying connected going forwards and backwards. **KARM** is the whole journey from start to finish; the other pages show its parts.
 
 ## Running it
 
@@ -15,19 +15,20 @@ npm run build     # production build, in dist/
 npm run preview   # serve the production build locally
 ```
 
-The build in `dist/` is a static site that can be hosted anywhere.
+The build in `dist/` is a static site. Pages have their own addresses (`/karm`, `/stories`…), so the server must answer every address with `index.html` (as karmpractice.com already does).
 
 ## How it is organised
 
 ```
 src/
-├── main.jsx, App.jsx   entry point and page shell
-├── site.js             the pages in order, and the contact email
-├── sections/           the six pages: Home, Why mobilisation, Practice, Book, About, Engage
-├── components/         top bar, page sequence, buttons, forms, privacy notice, drawings
+├── main.jsx, App.jsx   entry point, and each page with its line
+├── pages.js            the pages, the chapters each shows, and moving between them
+├── site.js             the contact email
+├── sections/           the chapters: Home (and the story), Why mobilisation, Practice, Book, About, Engage
+├── components/         header and navigation, buttons, forms, privacy notice, drawings
 ├── engine/             the site’s behaviour, in plain JavaScript (no React)
 │   ├── index.js        start-up, the pen following the reader, resizing
-│   ├── mode.js         sideways or downwards layout
+│   ├── mode.js         downwards layout (the old sideways one is switched off here)
 │   ├── fit.js          scales a crowded block so no page needs scrolling up and down
 │   ├── scroll.js       mouse wheel, keyboard and in-page links
 │   ├── reveal.js       text and marks appearing as they come into view

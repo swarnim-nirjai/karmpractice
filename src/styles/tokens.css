@@ -33,8 +33,9 @@
   --hand: "Caveat", "Segoe Print", cursive;
   --deva: "Tiro Devanagari Sanskrit", "Nirmala UI", "Kohinoor Devanagari", "Noto Serif Devanagari", "Mangal", serif;
 
-  /* Frame: the top bar, the room kept for the page sequence, and the gap above the line */
+  /* Frame: the top bar, its side margins, the room kept for the page sequence, and the gap above the line */
   --top: 60px;
+  --head-x: clamp(18px, 4vw, 56px);
   --dock: 84px;
   --pad-b: 58px;
   --gutter: clamp(20px, 4vw, 64px);
@@ -42,6 +43,10 @@
 }
 
 html.stack {
-  --top: 56px;
+  --top: 72px;
   --gutter: 18px;
+}
+
+@media (max-width: 720px) {
+  html.stack { --top: 60px; }
 }

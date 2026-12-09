@@ -1,8 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Relative asset paths, so the built site works from any folder or sub-path.
+// Assets from the site root, so a page at any address (/karm, /stories/) finds them.
+// The server must answer every page address with index.html, as karmpractice.com does.
 export default defineConfig({
-  base: "./",
+  base: "/",
   plugins: [react()],
 });

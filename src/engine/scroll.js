@@ -54,7 +54,7 @@ export function createScroller(track, { isStack, reduced, privacy }) {
     const isChapter = el.classList.contains("chapter");
     const anchor = isChapter ? el : el.closest(".block") || el;
     const v = isStack()
-      ? el.getBoundingClientRect().top + window.scrollY - document.querySelector(".bar").offsetHeight - (isChapter ? 0 : EDGE_ROOM.downwards)
+      ? el.getBoundingClientRect().top + window.scrollY - (document.querySelector(".site-head")?.offsetHeight || 0) - (isChapter ? 0 : EDGE_ROOM.downwards)
       : isChapter ? el.offsetLeft : anchor.getBoundingClientRect().left + track.scrollLeft - EDGE_ROOM.sideways;
     if (instant) {
       stop();

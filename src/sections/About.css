@@ -19,5 +19,6 @@
 .about-talk { width: 29em; }
 
 html.stack .about-a__text, html.stack .about-me__text, html.stack .about-name .col { width: auto; }
-html.stack .about-me .portrait { display: block; width: min(100%, 300px); height: auto; max-height: none; margin: 52px auto 14px; align-self: auto; }
+html.stack .about-me .portrait { display: block; width: min(100%, 300px); height: auto; max-height: none; margin: 52px auto 40px; align-self: auto; }
 html.stack .deva { font-size: 4.4em; text-align: left; }
+@media (min-width: 900px) { html.stack .about-me .portrait { width: 360px; } }
