@@ -1,8 +1,8 @@
 /* The KARM page, read downwards with the line running down the left margin (see styles/layout.css). */
 
 /* Opening: the logo, Kitchen → Table → Menu, the question, and three points on the margin */
-.home__art { aspect-ratio: 1081 / 739 !important; margin: 6px 0 30px; }
-html.stack .home { padding-top: 22px; }
+.home__art { aspect-ratio: 1081 / 739 !important; margin: 0.375rem 0 1.875rem; }
+html.stack .home { padding-top: 1.375rem; }
 html.stack .home .display { font-size: 2.55em; }
 .journey { max-width: 26em; margin: 0 0 1.8em; }
 .journey svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -17,20 +17,20 @@ html.stack .home .display { font-size: 2.55em; }
 .journey.in .d2 { transition-delay: 2.2s; }
 .journey.in .d3 { transition-delay: 3.1s; }
 .journey ol { display: flex; justify-content: space-between; margin: .7em 0 0; font: 600 .66em/1 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
-.home__points { position: relative; height: 132px; margin-top: 22px; }
+.home__points { position: relative; height: 8.25rem; margin-top: 1.375rem; }
 
 /* A check-up: the quote underlined by the line */
 .why-quote .quote p { margin: 0; font-size: 1.75em; line-height: 1.22; color: var(--ink); }
 .why-quote .quote p em { font-style: normal; color: var(--voice); }
-.underline { width: 100%; height: 44px; margin-top: .5em; }
-html.stack .why-quote { padding-bottom: 30px; }
+.underline { width: 100%; height: 2.75rem; margin-top: .5em; }
+html.stack .why-quote { padding-bottom: 1.875rem; }
 
 /* The five steps, one painting each */
-html.stack .story-intro { padding-top: 64px; }
+html.stack .story-intro { padding-top: 4rem; }
 .story-intro .display { margin-bottom: .3em; }
 .painting { position: relative; flex: none; margin: 0; }
 .painting img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
-html.stack .block.row.beat > .painting { width: 84%; max-width: 360px; height: auto; margin: 14px auto 34px; }
+html.stack .block.row.beat > .painting { width: 84%; max-width: 22.5rem; height: auto; margin: 0.875rem auto 2.125rem; }
 .step__num { margin: 0; font: 600 .7em/1.2 var(--text); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-2); }
 html.stack .beat__title { margin: .15em 0 .2em; font-size: 2.2em; }
 .step__in { margin: 0; font: 500 1.2em/1 var(--hand); color: var(--ink-2); }
@@ -42,8 +42,8 @@ html.stack .block .step__in + .step__daily { margin-top: .1em; }
 
 /* Six things: a marigold opening panel, then two groups of cards with the kitchen line beneath */
 .banner { --ink: var(--midnight); --ink-2: var(--midnight); --voice: var(--midnight); background: var(--marigold); color: var(--midnight); }
-html.stack .banner { padding-bottom: 30px; }
-.offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 20px; }
+html.stack .banner { padding-bottom: 1.875rem; }
+.offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 1.25rem; }
 .offers li { display: flex; flex-direction: column; padding-top: 1.1em; border-top: 1.5px solid var(--line); font-size: .95em; line-height: 1.62; color: var(--ink-2); }
 .offers strong { margin-bottom: .45em; font: 700 1.18em/1.2 var(--head); color: var(--ink); }
 .offers em { display: block; margin-top: .8em; padding-left: .8em; border-left: 2px solid var(--accent); font-style: normal; color: var(--ink); }
@@ -51,32 +51,32 @@ html.stack .banner { padding-bottom: 30px; }
 
 /* Will it last? The night page: the infinity, and its three questions */
 .book-a .label { color: var(--night-voice); }
-.loop { position: relative; width: 100%; aspect-ratio: 2 / 1; margin-top: 8px; }
-.questions { counter-reset: q; display: grid; gap: 14px; }
-html.stack .block .questions { margin-top: 30px; }
+.loop { position: relative; width: 100%; aspect-ratio: 2 / 1; margin-top: 0.5rem; }
+.questions { counter-reset: q; display: grid; gap: 0.875rem; }
+html.stack .block .questions { margin-top: 1.875rem; }
 .questions li { position: relative; padding-left: 2.1em; counter-increment: q; line-height: 1.62; color: var(--ink-2); }
 .questions li::before { content: counter(q); position: absolute; left: 0; top: -.1em; font: 500 1.6em/1 var(--hand); color: var(--voice); }
 .questions strong { color: var(--ink); font-weight: 700; }
 
 /* The weakest link: six plates, one empty, and the four levels of risk */
-html.stack .block .plates + .body { margin-top: 34px; }
-.risks { display: grid; gap: 10px; }
+html.stack .block .plates + .body { margin-top: 2.125rem; }
+.risks { display: grid; gap: 0.625rem; }
 .risks li { display: flex; align-items: baseline; gap: .7em; line-height: 1.55; color: var(--ink-2); }
 .risks strong { color: var(--ink); white-space: nowrap; }
-.risks__dial { position: relative; top: .1em; flex: none; width: 46px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--voice) calc(var(--level) * 25%), var(--rule) 0); }
+.risks__dial { position: relative; top: .1em; flex: none; width: 2.875rem; height: 0.5rem; border-radius: 6.1875rem; background: linear-gradient(90deg, var(--voice) calc(var(--level) * 25%), var(--rule) 0); }
 .small { font-size: .88em; }
 
 /* Look. Name. Suggest. */
-.items { display: grid; gap: 20px; }
+.items { display: grid; gap: 1.25rem; }
 .items li { font-size: .95em; line-height: 1.62; color: var(--ink-2); }
 .items strong { display: block; margin-bottom: .35em; font: 700 1.12em/1.3 var(--head); color: var(--ink); }
 
 /* Curious? The portrait under its arch, then the end of the line */
 .portrait { position: relative; flex: none; aspect-ratio: 664 / 720; }
-.portrait img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; border-radius: 999px 999px 0 0; mix-blend-mode: multiply; }
-html.stack .about-me .portrait { display: block; width: min(100%, 300px); height: auto; margin: 52px auto 40px; }
+.portrait img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; border-radius: 62.4375rem 62.4375rem 0 0; mix-blend-mode: multiply; }
+html.stack .about-me .portrait { display: block; width: min(100%, 18.75rem); height: auto; margin: 3.25rem auto 2.5rem; }
 html.stack .about-me .display { font-size: 2.2em; }
-html.stack .block.row > .finale__art { width: 62%; height: auto; margin: 20px 0 34px; }
+html.stack .block.row > .finale__art { width: 62%; height: auto; margin: 1.25rem 0 2.125rem; }
 .foot { font-size: .9em; color: var(--ink-2); }
 .foot p { margin: 0 0 .6em; }
 .foot__name { display: block; margin-bottom: .6em; font: 700 1.9em/1 var(--head); letter-spacing: -.02em; color: var(--ink); }
@@ -84,7 +84,7 @@ html.stack .block.row > .finale__art { width: 62%; height: auto; margin: 20px 0 
 
 @media (min-width: 900px) {
   html.stack .home .display { font-size: 3.1em; }
-  html.stack .block.row.beat > .painting { max-width: 440px; }
-  html.stack .about-me .portrait { width: 360px; }
+  html.stack .block.row.beat > .painting { max-width: 27.5rem; }
+  html.stack .about-me .portrait { width: 22.5rem; }
   .why-quote .quote p { font-size: 2.1em; }
 }

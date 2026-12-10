@@ -6,7 +6,8 @@ import "./SiteHeader.css";
 
 /**
  * The logo at the left, the pages in a glass pill at the centre, and a way to get in touch at
- * the right. On phones the pill names the page being read and opens the list of pages.
+ * the right. On phones the pill names the page being read and opens the list of pages, with
+ * Contact us at its end.
  */
 export default function SiteHeader({ page }) {
   const [scrolled, setScrolled] = useState(false);
@@ -32,7 +33,7 @@ export default function SiteHeader({ page }) {
     };
   }, [page]);
 
-  const links = (onPick) => PAGES.map(({ path, label }) => (
+  const links = (onPick, pages = PAGES.filter((p) => !p.contact)) => pages.map(({ path, label }) => (
     <li key={path}>
       <a href={path} aria-current={path === page.path ? "page" : undefined} onClick={onPick}>{label}</a>
     </li>
@@ -60,7 +61,7 @@ export default function SiteHeader({ page }) {
         <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
       </button>
       <nav className="nav-menu glass" id="site-menu" popover="auto" ref={menu} aria-label="Pages">
-        <ul>{links(() => menu.current?.hidePopover())}</ul>
+        <ul>{links(() => menu.current?.hidePopover(), PAGES)}</ul>
       </nav>
     </header>
   );

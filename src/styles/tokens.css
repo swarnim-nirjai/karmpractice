@@ -1,3 +1,10 @@
+/*
+ * One unit for the whole site. Up to 1440px wide it is the browser’s own text size (16px as a rule);
+ * wider screens scale it with their width (and, on very wide short ones, their height), so a large
+ * monitor shows the same page as a laptop, only bigger, instead of a small page floating in the middle. Every size in the stylesheets is in rem or em.
+ */
+html { font-size: clamp(100%, min(1.1112vw, 2.1vh), 150%); }
+
 :root {
   /* Palette A */
   --midnight: #14213D;
@@ -34,19 +41,19 @@
   --deva: "Tiro Devanagari Sanskrit", "Nirmala UI", "Kohinoor Devanagari", "Noto Serif Devanagari", "Mangal", serif;
 
   /* Frame: the top bar, its side margins, the room kept for the page sequence, and the gap above the line */
-  --top: 60px;
-  --head-x: clamp(18px, 4vw, 56px);
-  --dock: 84px;
-  --pad-b: 58px;
-  --gutter: clamp(20px, 4vw, 64px);
+  --top: 3.75rem;
+  --head-x: clamp(1.125rem, 4vw, 3.5rem);
+  --dock: 5.25rem;
+  --pad-b: 3.625rem;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
   --ease: cubic-bezier(.22, .8, .24, 1);
 }
 
 html.stack {
-  --top: 72px;
-  --gutter: 18px;
+  --top: 4.5rem;
+  --gutter: 1.125rem;
 }
 
 @media (max-width: 720px) {
-  html.stack { --top: 60px; }
+  html.stack { --top: 3.75rem; }
 }

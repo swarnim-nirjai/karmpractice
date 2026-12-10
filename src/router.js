@@ -1,24 +1,15 @@
-import { createContext, useContext, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
-/**
- * The site's pages, in the order the navigation shows them. Each lists the chapters
- * (sections in src/sections) it shows, read downwards with the line drawn through them.
- * KARM is the whole journey; the others show its parts until their own content arrives.
- */
+/** The site's pages, in the order the navigation shows them. Only KARM has the line drawn through it. */
 export const PAGES = [
-  { path: "/", label: "Home", chapters: ["home", "why"] },
-  { path: "/karm", label: "KARM", title: "The KARM journey", chapters: ["home", "story", "why", "practice", "book", "about", "engage"] },
-  { path: "/practice", label: "Practice", chapters: ["practice"] },
-  { path: "/stories", label: "Stories", chapters: ["stories", "book"] },
-  { path: "/about", label: "About", chapters: ["about"] },
-  { path: "/chat", label: "Chat", chapters: ["engage"] },
+  { path: "/", label: "Home" },
+  { path: "/karm", label: "KARM", title: "The KARM journey" },
+  { path: "/practice", label: "Practice" },
+  { path: "/stories", label: "Stories" },
+  { path: "/about", label: "About" },
+  // Reached from "Contact us" at the right of the bar, so not listed in the pill.
+  { path: "/chat", label: "Contact us", contact: true },
 ];
-
-/** Where a chapter has its own page, for links to it from a page that doesn't show it. */
-const HOME_PAGE_OF = { home: "/", why: "/", story: "/stories", stories: "/stories", book: "/stories", practice: "/practice", about: "/about", engage: "/chat" };
-
-/** Anchors inside a chapter, and the chapter they belong to. */
-const CHAPTER_OF = { journey: "engage", talk: "engage", signup: "engage", conversation: "practice", "who-i-am": "about", "story-title": "story" };
 
 /** The page for a path; trailing slashes are ignored, and an unknown path shows Home. */
 export function pageFor(path) {

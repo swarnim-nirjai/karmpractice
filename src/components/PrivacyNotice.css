@@ -1,9 +1,9 @@
-.privacy { width: min(1240px, 94vw); height: min(640px, 88vh); max-width: none; max-height: none; padding: 0; overflow: hidden; border: 0; border-radius: 20px; background: var(--card); color: var(--ink); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .35); }
+.privacy { width: min(77.5rem, 94vw); height: min(40rem, 88vh); max-width: none; max-height: none; padding: 0; overflow: hidden; border: 0; border-radius: 1.25rem; background: var(--card); color: var(--ink); box-shadow: 0 1.875rem 5rem -1.25rem rgb(0 0 0 / .35); }
 .privacy::backdrop { background: color-mix(in srgb, var(--midnight) 45%, transparent); }
-.privacy__sheet { height: 100%; display: flex; flex-direction: column; padding: 24px 32px 22px; font-size: 13.5px; }
-.privacy__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.privacy__sheet { height: 100%; display: flex; flex-direction: column; padding: 1.5rem 2rem 1.375rem; font-size: 0.8438rem; }
+.privacy__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; padding-bottom: 0.875rem; border-bottom: 1px solid var(--rule); }
 .privacy__head .label { margin-bottom: .8em; }
-.privacy__title { font: 700 28px/1 var(--head); letter-spacing: -.02em; }
+.privacy__title { font: 700 1.75rem/1 var(--head); letter-spacing: -.02em; }
 
 /* The text runs in columns side by side; if it doesn't all fit, the sheet moves sideways. */
 .privacy__columns { flex: 1; min-height: 0; columns: 17em; column-gap: 2.6em; column-fill: auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
@@ -16,7 +16,7 @@
 .privacy__columns li { margin-bottom: .4em; }
 
 /* Read downwards: a centred sheet that scrolls down; on phones, rising from the bottom of the screen. */
-html.stack .privacy { width: min(780px, calc(100vw - 32px)); height: auto; max-height: 86dvh; margin: auto; }
+html.stack .privacy { width: min(48.75rem, calc(100vw - 2rem)); height: auto; max-height: 86dvh; margin: auto; }
 @media (max-width: 720px) { html.stack .privacy { width: 100vw; max-height: 90dvh; margin: auto auto 0; border-radius: 20px 20px 0 0; } }
-html.stack .privacy__sheet { height: auto; max-height: 90dvh; padding: 20px 22px 26px; }
+html.stack .privacy__sheet { height: auto; max-height: 90dvh; padding: 1.25rem 1.375rem 1.625rem; }
 html.stack .privacy__columns { columns: auto; overflow-x: hidden; overflow-y: auto; }
