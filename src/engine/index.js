@@ -9,8 +9,9 @@ import { clamp, smooth } from "./line/geometry.js";
 const INTRO_DELAY = 500; // ms before the pen starts drawing the logo
 const INTRO_TIME = 4100; // ms the opening drawing takes
 const HINT_DELAY = 4300; // ms before "Follow the line" appears, if the reader hasn't moved
-const DRAW_SPEED = 7400; // px of line per second: the pen's steady drawing pace
-const CATCH_UP = 1; // after a jump the pen also closes this share of the remaining gap each second, so it catches up in a few seconds
+const DRAW_SPEED = 9500; // px of line per second: the pen's steady drawing pace
+const CATCH_UP = 2.4; // the pen also closes this share of the remaining gap each second, so it catches up within a second or so
+const DRAWN_ABOVE = 0.5; // downwards, everything above this share of the screen is always drawn, however fast the reader scrolls
 const REWIND_SPEED = 20000; // px of line per second when the reader goes back
 
 /**
@@ -55,7 +56,7 @@ export function createEngine(track, { privacy, onActive = () => {}, onNight = ()
   function lead(now) {
     const v = scroller.view(), p = scroller.pos(), m = scroller.max();
     const nearEnd = smooth((p - (m - v * 0.6)) / (v * 0.6)) * (stack ? 0.4 : 0.5);
-    let ahead = v * ((stack ? 0.74 : 0.62) + nearEnd);
+    let ahead = v * ((stack ? 0.92 : 0.62) + nearEnd);
     if (!reduced && now !== undefined && now < introStart + INTRO_TIME && p < 10) {
       const from = line.keys[0] - p;
       ahead = from + (ahead - from) * smooth((now - introStart) / INTRO_TIME);
@@ -100,6 +101,9 @@ export function createEngine(track, { privacy, onActive = () => {}, onNight = ()
     else {
       const rate = gap > 0 ? Math.max(DRAW_SPEED, gap * CATCH_UP) : Math.max(REWIND_SPEED, -gap * 2 * CATCH_UP);
       drawn += Math.sign(gap) * Math.min(Math.abs(gap), rate * dt);
+      // Never behind what the reader is already reading (once the opening drawing is done).
+      const opening = now < introStart + INTRO_TIME && scroller.pos() < 10;
+      if (stack && gap > 0 && !opening) drawn = Math.max(drawn, Math.min(goal, lengthAt(line, scroller.pos() + scroller.view() * DRAWN_ABOVE)));
     }
     drawTo(line, drawn, nib, halo);
     report();
