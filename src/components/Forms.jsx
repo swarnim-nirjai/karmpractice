@@ -17,8 +17,6 @@ function useDraft(compose) {
       return;
     }
     setDraft(compose(new FormData(form)));
-    // Sideways, the page is laid out to fit the screen: let the engine fit the taller form.
-    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   };
   return [draft, onSubmit];
 }
@@ -26,33 +24,28 @@ function useDraft(compose) {
 const field = (data, name) => (data.get(name) || "").trim();
 const BLANK = "Not given";
 
-/** The journey written out as an email, laid out like the form. */
-function composeJourney(data) {
+/** A first hello written out as an email, laid out like the form. */
+function composeHello(data) {
   const name = field(data, "name");
   const body = [
-    "Share your research journey", "",
-    "What was the work?", field(data, "work"), "",
-    "Where did it go?", field(data, "went") || BLANK, "",
-    "Where did it stall?", field(data, "stalled") || BLANK, "",
-    "Anything you don’t want me to use?", field(data, "avoid") || BLANK, "",
-    `Your name: ${name || BLANK}`,
-    `Your institution: ${field(data, "institution") || BLANK}`,
-    `Your email: ${field(data, "email")}`,
-    `May I show your name? ${data.get("showname") === "show" ? "You may show my name" : "Please keep my name out"}`,
-    "I agree to KARM Practice using my story as described in the privacy notice: Yes",
+    "Tell me a little about your research journey", "",
+    `Your name: ${name}`,
+    `Your organisation: ${field(data, "organisation") || BLANK}`,
+    `Your email: ${field(data, "email")}`, "",
+    "One line on your research:", field(data, "research"),
   ].join("\n");
-  return { subject: name ? `Research journey from ${name}` : "A research journey", body };
+  return { subject: `A conversation about my research, from ${name}`, body };
 }
 
-/** The sign-up written out as an email. */
+/** The sign-up for new stories, written out as an email. */
 function composeSignup(data) {
   const body = [
-    "Follow the book & site", "",
-    "Please add me to the list for one short email when something new goes up.", "",
+    "Get new stories by email", "",
+    "Please send me new KARM Practice stories by email when they go up.", "",
     `Your email: ${field(data, "email")}`,
-    "I agree to receive short updates about the book and the site, as described in the privacy notice: Yes",
+    "I agree to receive these emails, as described in the privacy notice: Yes",
   ].join("\n");
-  return { subject: "Please add me to the KARM Practice list", body };
+  return { subject: "Please send me new KARM Practice stories", body };
 }
 
 /**
@@ -100,49 +93,32 @@ function Draft({ draft, what }) {
 
 const PrivacyLink = () => <a href="#privacy">privacy notice</a>;
 
-/** Share your research journey: what happened to a piece of research after publication. */
-export function JourneyForm() {
-  const [draft, onSubmit] = useDraft(composeJourney);
+/** A short hello: who you are, and one line on your research. */
+export function HelloForm() {
+  const [draft, onSubmit] = useDraft(composeHello);
   return (
-    <form className="form form--journey" noValidate onSubmit={onSubmit}>
-      <div className="col">
-        <div className="field"><label htmlFor="f-work">What was the work?</label><textarea id="f-work" name="work" required /></div>
-        <div className="field"><label htmlFor="f-went">Where did it go?</label><textarea id="f-went" name="went" /></div>
-      </div>
-      <div className="col">
-        <div className="field"><label htmlFor="f-stalled">Where did it stall?</label><textarea id="f-stalled" name="stalled" /></div>
-        <div className="field"><label htmlFor="f-avoid">Anything you don’t want me to use? <span className="opt">(optional)</span></label><textarea id="f-avoid" name="avoid" /></div>
-      </div>
-      <div className="col">
-        <div className="field"><label htmlFor="f-name">Your name <span className="opt">(optional)</span></label><input id="f-name" name="name" autoComplete="name" /></div>
-        <div className="field"><label htmlFor="f-inst">Your institution <span className="opt">(optional)</span></label><input id="f-inst" name="institution" autoComplete="organization" /></div>
-        <div className="field"><label htmlFor="f-email">Your email</label><input id="f-email" name="email" type="email" autoComplete="email" required /></div>
-      </div>
-      <div className="col">
-        <fieldset className="field">
-          <legend>May I show your name?</legend>
-          <label className="choice"><input type="radio" name="showname" value="anonymous" defaultChecked /> Please keep my name out</label>
-          <label className="choice"><input type="radio" name="showname" value="show" /> You may show my name</label>
-        </fieldset>
-        <label className="consent"><input type="checkbox" name="consent" required /> <span>I agree to KARM Practice using my story as described in the <PrivacyLink />.</span></label>
-        <div>
-          <Button type="submit" arrow>Share my journey</Button>
-          <Draft draft={draft} what="journey" />
-        </div>
+    <form className="form form--hello" noValidate onSubmit={onSubmit}>
+      <div className="field"><label htmlFor="h-name">Your name</label><input id="h-name" name="name" autoComplete="name" required /></div>
+      <div className="field"><label htmlFor="h-org">Your organisation <span className="opt">(optional)</span></label><input id="h-org" name="organisation" autoComplete="organization" /></div>
+      <div className="field"><label htmlFor="h-email">Your email</label><input id="h-email" name="email" type="email" autoComplete="email" required /></div>
+      <div className="field field--wide"><label htmlFor="h-research">One line on your research</label><textarea id="h-research" name="research" required /></div>
+      <div className="field--wide">
+        <Button type="submit" arrow>Send my hello</Button>
+        <Draft draft={draft} what="note" />
       </div>
     </form>
   );
 }
 
-/** One short email when something new goes up. */
+/** New stories by email, when they go up. */
 export function SignupForm() {
   const [draft, onSubmit] = useDraft(composeSignup);
   return (
     <form className="form form--signup" noValidate onSubmit={onSubmit}>
       <div className="field"><label htmlFor="s-email">Your email</label><input id="s-email" name="email" type="email" autoComplete="email" required /></div>
-      <label className="consent"><input type="checkbox" name="consent" required /> <span>I agree to receive short updates about the book and the site, as described in the <PrivacyLink />.</span></label>
+      <label className="consent"><input type="checkbox" name="consent" required /> <span>I agree to receive these emails, as described in the <PrivacyLink />.</span></label>
       <div>
-        <Button type="submit">Follow the book &amp; site</Button>
+        <Button type="submit">Get new stories by email</Button>
         <Draft draft={draft} what="sign-up" />
       </div>
     </form>

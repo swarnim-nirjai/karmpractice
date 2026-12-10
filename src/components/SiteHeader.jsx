@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { PAGES } from "../pages.js";
+import { PAGES } from "../router.js";
+import { TAGLINE } from "../site.js";
 import LineArt from "./LineArt.jsx";
 import "./SiteHeader.css";
 
@@ -43,7 +44,7 @@ export default function SiteHeader({ page }) {
         <LineArt name="logo" className="brand__mark" />
         <span className="brand__words">
           <span className="brand__name">KARM Practice</span>
-          <span className="brand__tag">Knowledge and Research Mobilisation</span>
+          <span className="brand__tag">{TAGLINE}</span>
         </span>
       </a>
 

@@ -1,11 +1,5 @@
-import { useHref } from "../pages.js";
-
-/**
- * A pill-shaped link or button. `arrow` adds the small hand-drawn arrow. An in-page link
- * (#journey) points to the page that holds its target when this page doesn’t.
- */
-export default function Button({ href: given, variant = "accent", arrow = false, className = "", children, ...rest }) {
-  const href = useHref(given);
+/** A pill-shaped link or button. `arrow` adds the small hand-drawn arrow. */
+export default function Button({ href, variant = "accent", arrow = false, className = "", children, ...rest }) {
   const classes = ["btn", `btn--${variant}`, className].filter(Boolean).join(" ");
   const content = (
     <>

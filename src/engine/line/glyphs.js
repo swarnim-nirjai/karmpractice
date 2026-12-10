@@ -98,8 +98,8 @@ export const GLYPHS = {
 
   /**
    * Knowledge mobilisation as an infinity: in from below the left lobe, one and a half
-   * turns, out below the right lobe. Seven pins mark the stages; on phones they are
-   * numbered and named in a key below.
+   * turns, out below the right lobe. A pin marks each note; downwards they are numbered
+   * and named in a list below.
    */
   infinity(el, c) {
     const b = c.box(el), notes = el.dataset.notes.split("|"), ky = 1.25;
@@ -111,11 +111,13 @@ export const GLYPHS = {
     };
     const t0 = 1.2 * Math.PI, span = 3 * Math.PI, n = 330, pts = [];
     for (let i = 0; i <= n; i++) pts.push(at(t0 + (i / n) * span, 1 - 0.035 * smooth((i / n - 0.6) / 0.3)));
-    // Each stage in the order the loop is travelled, and the side its note sits on.
-    const stages = [1.32, 1.75, 1.9, 2.08, 2.32, 2.75, 2.92];
-    const sides = [[0, 1], [0, -1], [0.6, -1], [1, 0.15], [0, 1], [0, -1], [-1, -0.15]];
-    const pins = stages.map((s, i) => {
-      const t = s * Math.PI, [x, y] = at(t), [dx, dy] = sides[i], len = Math.hypot(dx, dy);
+    // Each stage in the order the loop is travelled, and the side its note sits on. Fewer than
+    // seven notes take places spread evenly among these.
+    const places = [1.32, 1.75, 1.9, 2.08, 2.32, 2.75, 2.92];
+    const placeSides = [[0, 1], [0, -1], [0.6, -1], [1, 0.15], [0, 1], [0, -1], [-1, -0.15]];
+    const picked = notes.map((_, i) => (notes.length >= places.length ? i : Math.round((i * (places.length - 1)) / Math.max(1, notes.length - 1))));
+    const pins = picked.map((p, i) => {
+      const t = places[p] * Math.PI, [x, y] = at(t), [dx, dy] = placeSides[p], len = Math.hypot(dx, dy);
       return { idx: Math.round(((t - t0) / span) * n), x, y, note: c.stack ? String(i + 1) : notes[i], nx: dx / len, ny: dy / len, off: c.stack ? 15 : 22 };
     });
     return { pts, pins, box: c.stack ? b : { ...b, w: b.w * 0.88 } };

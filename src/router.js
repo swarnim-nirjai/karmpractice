@@ -45,8 +45,13 @@ export const usePath = () => useSyncExternalStore(subscribe, () => window.locati
 /** Goes to another page (and, with a #hash, to a place on it); on the same page, back to its top. */
 export function navigate(href) {
   const url = new URL(href, window.location.href);
-  if (pageFor(url.pathname) === pageFor(window.location.pathname) && !url.hash) {
-    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  if (pageFor(url.pathname) === pageFor(window.location.pathname)) {
+    const target = url.hash && document.getElementById(url.hash.slice(1));
+    if (target) {
+      history.replaceState(null, "", url.pathname + url.hash);
+      target.scrollIntoView({ behavior, block: "start" });
+    } else window.scrollTo({ top: 0, behavior });
     return;
   }
   history.pushState(null, "", url.pathname + url.hash);
@@ -65,19 +70,4 @@ export function interceptLinks() {
   };
   document.addEventListener("click", onClick);
   return () => document.removeEventListener("click", onClick);
-}
-
-/** The chapters shown on the page being read, so in-page links can tell where their target is. */
-export const PageChapters = createContext(PAGES[1].chapters);
-
-/**
- * An in-page link (#journey) as it should be on this page: kept as it is when its target is
- * here, otherwise pointing to the page that holds it (/chat#journey). Other links pass through.
- */
-export function useHref(href) {
-  const chapters = useContext(PageChapters);
-  if (!href?.startsWith("#") || href === "#privacy") return href;
-  const id = href.slice(1), chapter = CHAPTER_OF[id] || id;
-  if (chapters.includes(chapter) || !HOME_PAGE_OF[chapter]) return href;
-  return HOME_PAGE_OF[chapter] === "/" && chapter === "home" ? "/" : `${HOME_PAGE_OF[chapter]}${href}`;
 }
