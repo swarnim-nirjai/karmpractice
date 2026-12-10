@@ -1,13 +1,6 @@
 import Button from "../components/Button.jsx";
 import Drawing from "../components/Drawing.jsx";
-import Painting from "../components/Painting.jsx";
-import portrait from "../assets/portrait.webp";
-import team from "../assets/story/team.webp";
-import pages from "../assets/story/pages.webp";
-import meeting from "../assets/story/meeting.webp";
-import family from "../assets/story/family.webp";
-import lamppost from "../assets/story/lamppost.webp";
-import lamp from "../assets/story/lamp.webp";
+import Icon from "../components/Icon.jsx";
 import { TAGLINE } from "../site.js";
 import "./Karm.css";
 
@@ -34,18 +27,8 @@ function Intro() {
   return (
     <section className="chapter" id="intro" aria-labelledby="karm-title">
       <div className="block home">
-        <Drawing name="logo" exit="left" className="home__art" label="The KARM Practice logo: one line drawn as a spiral, cut through by a diagonal." />
+        <Drawing name="road" className="home__art" label="One-line drawing: a winding path from a kitchen to a dining table, with a few small signposts along the way." />
         <div className="home__text">
-          <div className="journey">
-            <svg viewBox="0 0 440 24" aria-hidden="true">
-              <path className="ink" pathLength="1" style={{ "--dur": "1.3s", "--delay": "1.1s" }} d="M8 12 H218" />
-              <path className="dash" d="M226 12 H424" />
-              <circle className="dot d1" cx="8" cy="12" r="5" />
-              <circle className="dot dot--pub d2" cx="220" cy="12" r="7" />
-              <circle className="dot ring d3" cx="430" cy="12" r="5.5" />
-            </svg>
-            <ol><li>Kitchen</li><li>Table</li><li>Menu</li></ol>
-          </div>
           <h1 className="display" id="karm-title">Where does your research <span className="hl">get stuck?</span></h1>
           <p className="lead rv">KARM is a simple way to look at the road your research travels, from first finding to lasting change, and to spot where it might slow down.</p>
         </div>
@@ -59,20 +42,19 @@ function CheckUp() {
   return (
     <section className="chapter" id="check-up" aria-labelledby="check-up-title">
       <div className="block why-a">
+        <p className="label">What is KARM?</p>
         <h2 className="display" id="check-up-title">A check-up for your research journey.</h2>
         <p className="lead rv">Most research has a plan for the cooking: the question, the method, the report. Far fewer have a plan for getting the dish to the table, and keeping it there.</p>
       </div>
 
-      <div className="block row why-b">
-        <div className="why-b__text">
-          <p className="body rv">KARM, short for <strong>Knowledge Adoption and Research Mobilisation</strong>, is a method for spotting where that journey is likely to get stuck, and what may help most.</p>
-        </div>
-        <Drawing name="why" label="One-line drawing: a hand rising out of a ring, lifting a cube." />
+      <div className="block why-b">
+        <p className="body rv">KARM, short for <strong>Knowledge Adoption and Research Mobilisation</strong>, is a method for spotting where that journey is likely to get stuck, and what may help most.</p>
       </div>
 
       <div className="block why-quote">
-        <blockquote className="quote rv">
-          <p>Most approaches ask, “What impact happened?”<br />KARM asks, “<em>Where might this journey stall, and what should we do about it?</em>”</p>
+        <blockquote className="asks">
+          <p className="asks__them rv"><span className="asks__who">Most approaches ask,</span> <span className="asks__q">“What impact happened?”</span></p>
+          <p className="asks__karm rv"><span className="asks__who">KARM asks,</span> <span className="asks__q">“Where might this journey stall, and what should we do about it?”</span></p>
         </blockquote>
         <div className="underline" data-art="underline" />
       </div>
@@ -84,13 +66,13 @@ function CheckUp() {
   );
 }
 
-/** The five steps, one painting each, and the step most methods skip marked. */
+/** The five steps on one path, an icon each, and the step most methods skip marked. */
 const STEPS = [
-  { src: team, alt: "Painting: a research team round a laptop, hands taking notes.", step: "Make it", daily: "Cook it" },
-  { src: pages, alt: "Painting: hands holding a tablet beside printed pages of charts.", step: "Share it", daily: "Serve it" },
-  { src: meeting, alt: "Painting: a meeting round a table, the KARM spiral lit above it.", step: "Decide", daily: "Choose it" },
-  { src: family, alt: "Painting: a wooden house, a family of three figures, and a key.", step: "Use it", daily: "Taste it", wide: true },
-  { src: lamppost, alt: "Painting: a lamp post over a city, its light the KARM spiral.", step: "Keep it", daily: "Order again", skipped: true },
+  { icon: "pot", step: "Make it", daily: "Cook it" },
+  { icon: "bowl", step: "Share it", daily: "Serve it" },
+  { icon: "menu", step: "Decide", daily: "Choose it" },
+  { icon: "spoon", step: "Use it", daily: "Taste it" },
+  { icon: "loop", step: "Keep it", daily: "Order again", skipped: true },
 ];
 
 function Journey() {
@@ -102,44 +84,44 @@ function Journey() {
         <p className="body rv">We’ve simplified the journey into five steps here. The full method has eight stages, from Discovery to Durability.</p>
       </div>
 
-      {STEPS.map(({ src, alt, step, daily, wide, skipped }, i) => (
-        <div key={step} className={skipped ? "block row beat beat--skipped" : "block row beat"}>
-          <Painting src={src} alt={alt} width={960} height={wide ? 540 : 960} seed={i * 7919 + 13} pass={i % 2 ? "under" : "over"} className="beat__painting" />
-          <div className="beat__text">
-            <p className="step__num">Step {i + 1}</p>
-            <h3 className="display beat__title">{step}</h3>
-            <p className="step__in rv">In daily analogy</p>
-            <p className="sub step__daily rv">{daily}</p>
-            {skipped && <p className="step__flag rv"><span className="hl">The step most methods skip.</span></p>}
-          </div>
-        </div>
-      ))}
+      <div className="block steps-path">
+        <ol className="path" data-art="rings" data-items=".path__icon">
+          {STEPS.map(({ icon, step, daily, skipped }, i) => (
+            <li key={step} className={skipped ? "path__step path__step--skipped" : "path__step"}>
+              <span className="path__mark"><Icon name={icon} className="path__icon" /></span>
+              <div className="path__text rv">
+                <p className="step__num">Step {i + 1}</p>
+                <h3 className="display beat__title">{step}</h3>
+                <p className="sub step__daily">{daily}</p>
+                {skipped && <p className="step__flag"><span className="hl">The step most methods skip.</span></p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
 
-      <div className="block row beat beat--end">
-        <Painting src={lamp} alt="Painting: a lamp whose glass holds the KARM spiral." width={960} height={960} seed={5 * 7919 + 13} pass="over" className="beat__painting" />
-        <div className="beat__text">
-          <p className="lead rv">A dish can be tasted once and forgotten. <strong>Real impact is when it stays on the menu.</strong></p>
-        </div>
+      <div className="block beat-end">
+        <p className="lead rv">A dish can be tasted once and forgotten. <strong>Real impact is when it stays on the menu.</strong></p>
       </div>
     </section>
   );
 }
 
 const READY = [
-  ["Credibility", "Is the evidence sound?", "Is the recipe reliable?"],
-  ["Salience", "Does it help a real decision, at the right time?", "Is it what people are hungry for tonight?"],
+  ["Credibility", "Is the evidence sound?", "Is the recipe reliable?", "book"],
+  ["Salience", "Does it help a real decision, at the right time?", "Is it what people are hungry for tonight?", "clock"],
 ];
 const TRAVEL = [
-  ["Legitimacy", "Was the process fair and inclusive?", "Were the right people at the table?"],
-  ["Trust", "Do people trust who is sharing it?", "Do the diners trust the cook?"],
-  ["Co-creation", "Did the people who’d use it help shape it?", "Did the diners help plan the menu?"],
-  ["Network reach", "Can it reach people who can act on it?", "Is there a door from the kitchen to the dining room?"],
+  ["Legitimacy", "Was the process fair and inclusive?", "Were the right people at the table?", "chair"],
+  ["Trust", "Do people trust who is sharing it?", "Do the diners trust the cook?", "handshake"],
+  ["Co-creation", "Did the people who’d use it help shape it?", "Did the diners help plan the menu?", "speech"],
+  ["Network reach", "Can it reach people who can act on it?", "Is there a door from the kitchen to the dining room?", "door"],
 ];
 
 const Things = ({ list }) => (
   <ul className="offers things">
-    {list.map(([name, question, daily]) => (
-      <li key={name} className="rv"><strong>{name}</strong>{question}<em>{daily}</em></li>
+    {list.map(([name, question, daily, icon]) => (
+      <li key={name} className="rv"><Icon name={icon} /><strong>{name}</strong>{question}<em>{daily}</em></li>
     ))}
   </ul>
 );
@@ -147,12 +129,10 @@ const Things = ({ list }) => (
 function SixThings() {
   return (
     <section className="chapter" id="six-things" aria-labelledby="six-title">
-      <div className="block row banner">
-        <div className="banner__text">
-          <h2 className="display" id="six-title">What helps a dish reach the table?</h2>
-          <p className="lead">KARM looks at six things. Think of them as six questions a good host would ask.</p>
-        </div>
-        <Drawing name="practice" label="One-line drawing: a figure finding a way through a maze of paths." />
+      <div className="block banner">
+        <p className="label">Six things that help research travel</p>
+        <h2 className="display" id="six-title">What helps a dish reach the table?</h2>
+        <p className="lead">KARM looks at six things. Think of them as six questions a good host would ask.</p>
       </div>
 
       <div className="block six">
@@ -181,12 +161,13 @@ const LASTING = [
 function WillItLast() {
   return (
     <section className="chapter chapter--night" id="will-it-last" aria-labelledby="last-title">
-      <div className="block row book-a">
-        <div className="book-a__text">
-          <p className="label">Will it last?</p>
-          <h2 className="display" id="last-title">Getting it onto the table is only half the job.</h2>
-        </div>
-        <Drawing name="book" label="One-line drawing: two open hands holding a small tree inside a ring, with cubes rising around it." />
+      <div className="block book-a">
+        <p className="label">Will it last?</p>
+        <h2 className="display" id="last-title">Getting it onto the table is only half the job.</h2>
+        <figure className="handover">
+          <Drawing name="handover" label="One-line drawing: a covered dish passing from one chef’s hands to another’s." />
+          <figcaption className="written"><Icon name="book" /><span>Written down.</span></figcaption>
+        </figure>
       </div>
 
       <div className="block last-why">
@@ -195,13 +176,6 @@ function WillItLast() {
       </div>
 
       <div className="block why-loop">
-        <div
-          className="loop"
-          data-art="infinity"
-          data-notes={LASTING.map(([q]) => q).join("|")}
-          role="img"
-          aria-label="Line drawing of an infinity loop, marked at three points: who owns it, what keeps it going, and what survives when people move on."
-        />
         <ol className="questions">
           {LASTING.map(([q, text]) => <li key={q} className="rv"><strong>{q}</strong> {text}</li>)}
         </ol>
@@ -225,12 +199,9 @@ const RISKS = [
 function WeakestLink() {
   return (
     <section className="chapter" id="weakest-link" aria-labelledby="weakest-title">
-      <div className="block row engage-a">
-        <div className="engage-a__text">
-          <p className="label">The weakest link</p>
-          <h2 className="display" id="weakest-title">One locked door can stop the whole meal.</h2>
-        </div>
-        <Drawing name="engage" label="One-line drawing: a seated figure inside a turning gyroscope, resting on a stack of cubes." />
+      <div className="block engage-a">
+        <p className="label">The weakest link</p>
+        <h2 className="display" id="weakest-title">One locked door can stop the whole meal.</h2>
       </div>
 
       <div className="block weak-text">
@@ -268,20 +239,24 @@ const HOW = [
   ["We suggest.", <>We give practical next steps with a timeframe, like <em>“find three champions in the next six months,”</em> not <em>“do more engagement.”</em></>],
 ];
 
+const HOW_ICONS = ["magnifier", "pin", "signpost"];
+
 function HowItWorks() {
   return (
     <section className="chapter" id="how-it-works" aria-labelledby="how-title">
-      <div className="block row about-a">
-        <div className="about-a__text">
-          <p className="label">How it works</p>
-          <h2 className="display" id="how-title">Look. Name. Suggest.</h2>
-        </div>
-        <Drawing name="about" label="One-line drawing: a figure standing on a ring that circles a globe." />
+      <div className="block about-a">
+        <p className="label">How it works</p>
+        <h2 className="display" id="how-title">Look. Name. Suggest.</h2>
       </div>
 
       <div className="block how-steps">
-        <ol className="items">
-          {HOW.map(([title, text]) => <li key={title} className="rv"><strong>{title}</strong>{text}</li>)}
+        <ol className="items" data-art="rings" data-items=".items__icon">
+          {HOW.map(([title, text], i) => (
+            <li key={title}>
+              <span className="items__mark"><Icon name={HOW_ICONS[i]} className="items__icon" /></span>
+              <div className="rv"><strong>{title}</strong>{text}</div>
+            </li>
+          ))}
         </ol>
       </div>
 
@@ -296,16 +271,11 @@ function HowItWorks() {
 function Next() {
   return (
     <section className="chapter" id="next" aria-labelledby="next-title">
-      <div className="block row about-me">
-        <div className="portrait" data-art="arch">
-          <img src={portrait} alt="Painted portrait of Meenakshi Bharti" width="664" height="720" />
-        </div>
-        <div className="about-me__text">
-          <h2 className="display" id="next-title">Curious how this could help you?</h2>
-          <p className="lead rv">Now you know how KARM thinks. Next, see what it could look like for your own work.</p>
-          <div className="actions rv">
-            <Button href="/practice" arrow>See how KARM can help you</Button>
-          </div>
+      <div className="block about-me">
+        <h2 className="display" id="next-title">Curious how this could help you?</h2>
+        <p className="lead rv">Now you know how KARM thinks. Next, see what it could look like for your own work.</p>
+        <div className="actions rv">
+          <Button href="/practice" arrow>See how KARM can help you</Button>
         </div>
       </div>
 

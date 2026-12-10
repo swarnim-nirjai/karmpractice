@@ -5,7 +5,7 @@
 /* Bands */
 .sec { padding: clamp(3.5rem, 8vw, 6.5rem) var(--side); scroll-margin-top: var(--top); }
 .sec__in { max-width: 70rem; margin: 0 auto; }
-.sec + .sec:not([class*="sec--"]) { padding-top: 0; }
+.sec:not([class*="sec--"]) + .sec:not([class*="sec--"]) { padding-top: 0; }
 .sec--card { background: var(--card); border-block: 1px solid var(--rule); }
 .sec--night { --ink: var(--night-ink); --ink-2: var(--night-ink-2); --voice: var(--night-voice); --rule: var(--night-rule); --line: var(--night-ink); background: var(--night); color: var(--night-ink); }
 .sec--marigold { --ink: var(--midnight); --ink-2: var(--midnight); --voice: var(--midnight); --rule: color-mix(in srgb, var(--midnight) 22%, transparent); background: var(--marigold); color: var(--midnight); }
@@ -96,7 +96,7 @@ html.stack .page .hero .display { font-size: clamp(2.4em, 5vw, 4em); line-height
 .site-foot__in { max-width: 70rem; margin: 0 auto; display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 1.75rem 2.5rem; align-items: start; }
 .site-foot__brand { display: flex; align-items: center; gap: 0.875rem; }
 .site-foot__mark { width: 3.625rem; height: 2.5rem; flex: none; overflow: visible; }
-.site-foot__mark path { fill: none; stroke: var(--night-ink); stroke-width: .75; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.site-foot__mark path { fill: none; stroke: var(--night-ink); stroke-width: .35; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .site-foot__name { margin: 0; font: 700 1.25rem/1 var(--head); color: var(--night-ink); }
 .site-foot__tag { margin: 0.375rem 0 0; font: 500 0.5938rem/1.4 var(--text); letter-spacing: .16em; text-transform: uppercase; }
 .site-foot__links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.25rem; }

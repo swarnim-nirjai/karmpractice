@@ -142,6 +142,27 @@ export const GLYPHS = {
     return { pts: spline(shape.map(([x, y]) => [b.x + (x / 900) * b.w, b.y + (y / 60) * b.h]), 8), box: b };
   },
 
+  /**
+   * One path through a row (or, on narrow screens, a column) of icons, tying a ring round each:
+   * the five steps, the three ways of working. In a row each ring is entered from the left and
+   * left on the right; in a column, entered from the top and left at the bottom.
+   */
+  rings(el, c) {
+    const boxes = [...el.querySelectorAll(el.dataset.items)].map((icon) => c.box(icon));
+    const across = boxes.length < 2 || boxes[1].x - boxes[0].x > boxes[1].y - boxes[0].y;
+    const a0 = across ? Math.PI : -Math.PI / 2, pts = [];
+    for (const b of boxes) {
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = Math.max(b.w, b.h) / 2 + 10, ring = [];
+      for (let k = 0, n = 56; k <= n; k++) {
+        const t = k / n, a = a0 + 3 * Math.PI * t, rr = r * (1 + 0.08 * Math.sin(t * Math.PI)); // wider on the second pass, as a hand draws it
+        ring.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]);
+      }
+      if (pts.length) pts.push(...spline([pts[pts.length - 1], ring[0]], 8).slice(1, -1));
+      pts.push(...ring);
+    }
+    return { pts, box: c.box(el) };
+  },
+
   /** Pins with handwritten notes: along the baseline sideways, down the margin on phones. */
   points(el, c) {
     const b = c.box(el), notes = el.dataset.notes.split("|"), n = notes.length, pts = [], pins = [];

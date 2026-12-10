@@ -21,7 +21,7 @@ export default function About() {
       <Section id="who" tone="card" title="Hello, I’m Meenakshi, Founder of KARM Practice.">
         <div className="prose">
           <p className="lead rv">I’m Meenakshi Bharti, and I created the KARM (Knowledge Adoption &amp; Research Mobilisation) methodology. I trained in International Relations at the London School of Economics, and I work in knowledge mobilisation, which means helping research get out of the report and into the hands of people who can use it.</p>
-          <p className="body rv">I like making complicated things simple. I’ve learned that research impact is best talked about over a cup of tea, not in a wall of jargon.</p>
+          <p className="lead rv">I like making complicated things simple. I’ve learned that research impact is best talked about over a cup of tea, not in a wall of jargon.</p>
         </div>
       </Section>
 

@@ -32,7 +32,7 @@ export default function Home() {
         </div>
       </Hero>
 
-      <Section id="problem" tone="card" title="Great work. Empty table. What happened?" intro="It’s rarely about the cooking. It’s usually one of these.">
+      <Section id="problem" tone="card" label="The Problem" title="Great work. Empty table. What happened?" intro="It’s rarely about the cooking. It’s usually one of these.">
         <Cards items={PROBLEMS} />
         <p className="lead closer rv">Research goes the same way. Good work can sit on the shelf for reasons that have nothing to do with how good it is.</p>
       </Section>

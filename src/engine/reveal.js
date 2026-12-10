@@ -7,6 +7,6 @@ export function revealOnView(root) {
       observer.unobserve(entry.target);
     }
   }, { threshold: 0.3 });
-  for (const el of root.querySelectorAll(".rv, .term, .cover, .hl, .journey")) observer.observe(el);
+  for (const el of root.querySelectorAll(".rv, .term, .cover, .hl")) observer.observe(el);
   return () => observer.disconnect();
 }

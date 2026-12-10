@@ -136,7 +136,7 @@ export function createEngine(track, { privacy, onActive = () => {}, onNight = ()
     if (scroller.pos() > 40) hint?.classList.remove("on");
   }
 
-  whenReady(track).then(() => {
+  whenReady().then(() => {
     if (!alive) return;
     layout();
     const id = window.location.hash.slice(1);
@@ -169,12 +169,7 @@ export function createEngine(track, { privacy, onActive = () => {}, onNight = ()
   };
 }
 
-/** The layout depends on the fonts and the portrait, so wait for both before measuring. */
-function whenReady(track) {
-  const img = track.querySelector(".portrait img");
-  const portrait = !img || img.complete ? null : new Promise((done) => {
-    img.addEventListener("load", done, { once: true });
-    img.addEventListener("error", done, { once: true });
-  });
-  return Promise.all([document.fonts.ready, portrait]);
+/** The layout depends on the fonts, so wait for them before measuring. */
+function whenReady() {
+  return document.fonts.ready;
 }
