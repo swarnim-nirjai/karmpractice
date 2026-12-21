@@ -7,8 +7,8 @@ export const PAGES = [
   { path: "/practice", label: "Practice" },
   { path: "/stories", label: "Stories" },
   { path: "/about", label: "About" },
-  // Reached from "Contact us" at the right of the bar, so not listed in the pill.
-  { path: "/chat", label: "Contact us", contact: true },
+  // Reached from "Chat" at the right of the bar, so not listed in the pill.
+  { path: "/chat", label: "Chat", contact: true },
 ];
 
 /** The page for a path; trailing slashes are ignored, and an unknown path shows Home. */
