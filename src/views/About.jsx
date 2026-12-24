@@ -1,5 +1,7 @@
+import Scene from "../components/Scene.jsx";
 import portrait from "../assets/portrait.webp";
-import { BookButton, Closing, Hero, Section, StaticPage } from "./parts.jsx";
+import { MEDIA } from "../scenes.js";
+import { Closing, Hero, Section, StaticPage } from "./parts.jsx";
 
 const ROLES = [
   { when: "2025 to now", where: "KARM Practice", text: "Founder. I designed the KARM journey and six-mechanism model, and tested them on published research across five areas: higher education, health, technology, climate and media." },
@@ -8,33 +10,42 @@ const ROLES = [
   { when: "2020", where: "Canfem", text: "I ran a month-long public awareness campaign across six events, reaching more than 1,200 people." },
 ];
 
+/** Meenakshi's own portrait inside the hand-made paper frame (the portrait is never generated). */
+function FramedPortrait() {
+  return (
+    <figure className="framed">
+      <img className="framed__frame" src={`${MEDIA}karm-about-portrait-frame.webp`} alt="" aria-hidden="true" width="1000" height="1250" />
+      <img className="framed__photo" src={portrait} alt="Painted portrait of Meenakshi Bharti, founder of KARM Practice, smiling, framed by a paper border" width="664" height="720" />
+    </figure>
+  );
+}
+
 /** About: who is behind this. */
 export default function About() {
   return (
     <StaticPage>
-      <Hero eyebrow="About" title="Meet the person walking your research to the table."
+      <Hero eyebrow="About" title="Meet the person helping your research journey."
         sub="KARM Practice began with one stubborn question: why does good research so often go unused?"
-        art={<div className="hero__portrait"><img src={portrait} alt="Painted portrait of Meenakshi Bharti" width="664" height="720" /></div>}>
-        <div className="actions rv"><BookButton /></div>
-      </Hero>
+        art={<FramedPortrait />} />
 
-      <Section id="who" tone="card" title="Hello, I’m Meenakshi, Founder of KARM Practice.">
+      <Section id="who" tone="card" label="Who is behind this" title="Hello, I’m Meenakshi, Founder of KARM Practice.">
         <div className="prose">
-          <p className="lead rv">I’m Meenakshi Bharti, and I created the KARM (Knowledge Adoption &amp; Research Mobilisation) methodology. I trained in International Relations at the London School of Economics, and I work in knowledge mobilisation, which means helping research get out of the report and into the hands of people who can use it.</p>
-          <p className="body rv">I like making complicated things simple. I’ve learned that research impact is best talked about over a cup of tea, not in a wall of jargon.</p>
+          <p className="lead rv">I’m Meenakshi Bharti, and I created the KARM (<strong>K</strong>nowledge <strong>A</strong>doption &amp; <strong>R</strong>esearch <strong>M</strong>obilisation) methodology. I trained in International Relations at the London School of Economics, and I work in knowledge mobilisation, which means helping research get out of the report and into the hands of people who can use it.</p>
+          <p className="lead rv">I like making complicated things simple. I’ve learned that research impact is best talked about over a cup of tea, not in a wall of jargon.</p>
         </div>
       </Section>
 
       <Section id="why" label="Why I built this" title="I kept seeing great dishes go uneaten.">
+        <Scene scene="aboutDishes" className="why__scene rv" />
         <div className="prose prose--two">
           <p className="body rv">At LSE, my job was to turn research into things people could actually use: briefings, training, websites and campaigns. I also kept track of what happened next. <strong>That’s the part most people skip.</strong></p>
           <p className="body rv">Some work travelled far. Other work, just as good, went nowhere. And it was rarely about quality. The evidence was strong and the need was real. But the right people never saw it, it arrived too late, or nobody had asked them what they needed.</p>
-          <p className="body rv">Most of the tools I came across looked back at what impact had happened. I wanted one that could help earlier, while there was still time to change the story. That question became KARM. It’s also the question behind my book, <em>Where Does My Research Go?</em>, about what happens to research after publication: who used it, who didn’t, and why.</p>
-          <p className="body rv">It matters because research takes years of work and a lot of public and private money. When it stalls, better services, smarter policies and real improvements in people’s lives wait longer than they need to. Many of those stalls can be seen coming. <strong>KARM is my way of making them visible early, in plain language, so people can act while it still counts.</strong></p>
+          <p className="body rv">Most of the tools I came across looked back at what impact had happened. I wanted one that could help earlier, while there was still time to change the story. That question became KARM.</p>
+          <p className="body rv">It matters because research takes years of work and a lot of public and private money. When it has material constraints, better services, smarter policies and real improvements in people’s lives wait longer than they need to. Many of those obstacles can be seen coming. <strong>KARM is my way of making them visible early, in plain language, so people can act while it still counts.</strong></p>
         </div>
       </Section>
 
-      <Section id="worked" tone="night" label="Where I’ve worked" title="A few of the kitchens I’ve been in.">
+      <Section id="worked" tone="night" label="Where I’ve worked" title="A few of the journeys leading to KARM.">
         <ol className="timeline">
           {ROLES.map(({ when, where, text }) => (
             <li key={where} className="rv">
@@ -49,7 +60,7 @@ export default function About() {
 
       <Section id="name" label="About the name" title="Why “KARM”?">
         <div className="name">
-          <div className="name__mark" aria-hidden="true">
+          <div className="name__mark wash wash--buttercream" aria-hidden="true">
             <span className="name__deva" lang="sa">कर्म</span>
             <svg viewBox="0 0 120 40"><path d="M4 30c18 0 20-20 40-20s22 20 42 20 18-14 30-14" /><circle cx="4" cy="30" r="3.5" /><circle className="end" cx="116" cy="16" r="3.5" /></svg>
             <span className="name__latin">KARM</span>

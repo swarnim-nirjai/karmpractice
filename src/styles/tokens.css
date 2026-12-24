@@ -14,6 +14,13 @@ html { font-size: clamp(100%, min(1.1112vw, 2.1vh), 150%); }
   --slate: #4A5267;
   --card: #FFFDF8;
 
+  /* The paper scenes (asset sheet): deep sage for lasting change, and the pastel papers */
+  --sage: #2F6B5A;
+  --mint: #CFE8DC;
+  --rose: #E8C4C4;
+  --buttercream: #FBE9B7;
+  --powder: #C9DDEE;
+
   /* Roles on the light pages */
   --paper: var(--ivory);
   --ink: var(--midnight);

@@ -1,110 +1,96 @@
-import Icon from "../components/Icon.jsx";
-import { SignupForm } from "../components/Forms.jsx";
-import { Closing, Hero, Plates, Section, StaticPage } from "./parts.jsx";
+import Button from "../components/Button.jsx";
+import Scene from "../components/Scene.jsx";
+import { STORIES } from "../scenes.js";
+import { Closing, Section, StaticPage, StoryThumbs } from "./parts.jsx";
 
-const FOUND = [
-  ["Credibility", "strong", "Peer-reviewed, with robust field data"],
-  ["Salience", "strong", "Directly relevant to live air quality decisions"],
-  ["Legitimacy", "plausible", "Farmers were consulted late, not throughout"],
-  ["Trust", "weak", "Few existing links with senior government officials"],
-  ["Co-creation", "weak", "Farmers and extension officers didn’t help shape the work"],
-  ["Network reach", "weak", "No clear route to the people who decide"],
-];
-const FILL = { strong: "full", plausible: "half", weak: "empty" };
-
-const SUGGESTS = [
-  { icon: "handshake", area: "Trust", text: "Set up regular meetings between researchers and the government department.", when: "Within six months" },
-  { icon: "seedling", area: "Co-creation", text: "Invite farmer panels to shape how the findings are put into practice.", when: "Within six months" },
-  { icon: "signpost", area: "Network reach", text: "Find three policy champions.", when: "Within twelve months" },
-];
-
-const IDEAS = [
-  ["Outputs are not outcomes", "A journal article can be flawless and change nothing. A short briefing note can shift a major decision. A published paper is a dish on the pass, not a meal eaten."],
-  ["One locked door", "Five strong areas can’t make up for one weak one. A great kitchen with a locked dining room still feeds nobody."],
-  ["Who needs to do what differently?", "If you can’t name the person and the change, you don’t yet have a route to impact. “Raise awareness” is not a behaviour."],
-  ["A dish tasted once", "A policy that changes, then quietly changes back, was adopted but not kept. Lasting change needs an owner, support and a place in everyday routines."],
-  ["The messenger matters", "A strong study can be ignored simply because the people who could use it have never worked with the researchers. Trust is built before the report lands."],
-];
+/** Each story: what happened, the question KARM would ask, and where to read more. */
+const TOLD = {
+  "before-the-journey": {
+    title: "When a good idea needs a clearer direction.",
+    text: [
+      "Imagine a university research team developing a new approach to improving educational outcomes.",
+      "The research idea is promising, but some questions remain.",
+      "Who might use the findings? What decisions could they influence? And who should be involved from the beginning?",
+    ],
+    question: "What needs to be considered now to give this research a better pathway towards use?",
+    after: "Sometimes, the most useful time to think about impact is before the research even begins.",
+    button: ["Explore KARM", "/karm"],
+  },
+  "journey-slows": {
+    title: "Strong evidence. An uncertain path.",
+    text: [
+      "Imagine researchers studying alternatives to crop-residue burning in Punjab.",
+      "Their findings are credible and relevant. Yet moving that knowledge into everyday agricultural practice involves farmers, government departments, extension workers and many other actors.",
+      "The research alone cannot make those decisions happen.",
+    ],
+    question: "Which relationships, decisions or conditions need attention to help this research move forward?",
+    after: "Sometimes, the next step isn’t more research. It’s understanding what the journey needs.",
+    button: ["See How KARM Can Help", "/practice"],
+  },
+  "research-finds-its-way": {
+    title: "From a promising idea to lasting change.",
+    text: [
+      "Imagine a university research team develops a new approach to improving community mental health support.",
+      "The research leads to a programme that local organisations begin using. Over time, it becomes part of their everyday services, reaching more people and continuing beyond the original project.",
+      "It’s a promising journey. But what helped it succeed?",
+    ],
+    question: "What helped this research move into practice, and what will keep that change going?",
+    after: "KARM doesn’t just explore where journeys struggle. It also helps us understand what’s working and what makes change last.",
+    button: ["Explore the KARM Method", "/karm"],
+  },
+};
 
 /** Stories: examples and thinking. */
 export default function Stories() {
   return (
     <StaticPage>
-      <Hero eyebrow="Stories" title="Stories from the road between kitchen and table." drawing="book"
-        sub="Real-feeling examples and short thoughts on why good research does or doesn’t travel, and what helps it get there.">
-        <ul className="tabs rv" aria-label="On this page">
-          <li><a href="#featured">Strong research, weak pathway</a></li>
-          <li><a href="#ideas">Little thoughts</a></li>
-          <li><a href="#more">More on the way</a></li>
-        </ul>
-      </Hero>
-
-      <Section id="featured" tone="card" label="Illustrative example" title="Strong research, weak pathway.">
-        <div className="case">
-          <div className="case__intro">
-            <h3 className="sub">The research</h3>
-            <p className="body rv">A university team has strong, well-tested research on reducing crop burning. The evidence is solid and the issue is urgent.</p>
+      <section className="sec hero hero--stories" aria-labelledby="page-title">
+        <div className="sec__in">
+          <p className="label">Research journeys through the KARM lens</p>
+          <h1 className="display" id="page-title">Every research journey has a story.</h1>
+          <div className="prose">
+            <p className="lead rv">Some are just beginning. Others take unexpected turns. And some find their way into the world, creating change that continues long after the original research ends.</p>
+            <p className="body rv">At KARM Practice, we’re interested in what happens along the way.</p>
+            <p className="body rv"><strong>What helps research move forward? Where does it get stuck? And what helps change last?</strong></p>
+            <p className="body rv">Here are a few journeys that bring those questions to life.</p>
           </div>
+        </div>
+        <Scene scene="storiesPanorama" eager className="panorama" />
+        <nav className="sec__in" aria-label="The stories on this page">
+          <StoryThumbs className="thumbs--nav" />
+        </nav>
+        <div className="hills" aria-hidden="true" />
+      </section>
 
-          <h3 className="sub">What KARM found</h3>
-          <Plates fills={FOUND.map(([, rating]) => FILL[rating])} startHere={3} label="Six plates for the six areas: two full, one half-full and three empty, with Start here at the first empty one." />
-          <div className="table-wrap rv">
-            <table className="ratings">
-              <thead><tr><th scope="col">Area</th><th scope="col">Rating</th><th scope="col">What KARM saw</th></tr></thead>
-              <tbody>
-                {FOUND.map(([area, rating, saw]) => (
-                  <tr key={area}><th scope="row">{area}</th><td><span className={`chip chip--${rating}`}>{rating}</span></td><td>{saw}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      {STORIES.map(({ id, stage, scene }, i) => {
+        const { title, text, question, after, button: [label, href] } = TOLD[id];
+        return (
+          <Section key={id} id={id} tone={i % 2 ? undefined : "card"} label={stage} title={title}>
+            <div className={`story${i % 2 ? " story--flip" : ""}`}>
+              <div className="story__text">
+                {text.map((line) => <p key={line} className="body rv">{line}</p>)}
+                <div className="karm-q rv">
+                  <p className="karm-q__label">The KARM question</p>
+                  <p className="karm-q__q"><em>“{question}”</em></p>
+                </div>
+                <p className="body rv">{after}</p>
+                <div className="actions rv"><Button href={href} variant="line" arrow>{label}</Button></div>
+              </div>
+              <Scene scene={scene} className="story__scene rv" />
+            </div>
+          </Section>
+        );
+      })}
 
-          <div className="diagnosis rv">
-            <h3 className="sub">The diagnosis</h3>
-            <p className="lead">Three weak areas put this journey at <strong>critical risk</strong> of stalling, even though the research itself is excellent. The recipe is great. The road to the table isn’t.</p>
-          </div>
-
-          <h3 className="sub">What KARM suggests</h3>
-          <ul className="cards actions-cards">
-            {SUGGESTS.map(({ icon, area, text, when }) => (
-              <li key={area} className="card rv">
-                <Icon name={icon} />
-                <h3>{area}</h3>
-                <p>{text}</p>
-                <p className="card__caption">{when}</p>
-              </li>
-            ))}
-          </ul>
-
-          <p className="lead closer rv"><strong>Takeaway:</strong> The best next step isn’t more research. It’s building the relationships that carry the research to the people who decide.</p>
+      <Section id="always-more" tone="night" label="Every journey teaches us something" title="There’s always more to understand.">
+        <div className="prose">
+          <p className="lead rv">These stories show different moments in the journey from research to real-world use.</p>
+          <p className="body rv">Some questions are best asked early. Others become clearer as research progresses. And some only emerge after adoption.</p>
+          <p className="body rv">KARM helps researchers and organisations explore those questions and decide what might be useful next.</p>
         </div>
       </Section>
 
-      <Section id="ideas" label="Short ideas" title="Little thoughts worth chewing on." intro="Quick reads on how we think about research journeys.">
-        <ul className="ideas">
-          {IDEAS.map(([idea, thought]) => (
-            <li key={idea} className="rv">
-              <details className="idea">
-                <summary><Icon name="book" /><span>{idea}</span><i aria-hidden="true" /></summary>
-                <p>{thought}</p>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="more" tone="night" label="More on the way" title="More stories are coming.">
-        <div className="more">
-          <p className="lead rv">We’re building a library of anonymised journeys, showing what we looked at, what we found and what changed. We’ll share what worked, and what didn’t.</p>
-          <div className="more__form rv">
-            <h3 className="sub">Get new stories by email</h3>
-            <p className="body">Optional. One email when a new story goes up.</p>
-            <SignupForm />
-          </div>
-        </div>
-      </Section>
-
-      <Closing title="Wondering what your own story looks like?" text="Every research journey is different. Let’s find out where yours stands." />
+      <Closing title="Where is your research journey today?" />
     </StaticPage>
   );
 }

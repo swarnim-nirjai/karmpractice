@@ -2,9 +2,11 @@ import { useEffect, useRef } from "react";
 import Button from "../components/Button.jsx";
 import Icon from "../components/Icon.jsx";
 import LineArt from "../components/LineArt.jsx";
+import Scene, { driftScenes } from "../components/Scene.jsx";
 import { revealOnView } from "../engine/reveal.js";
-import { PAGES } from "../router.js";
-import { BOOK_HREF, BOOKING_URL, EMAIL, LINKEDIN, MAILTO, TAGLINE } from "../site.js";
+import { LEGAL, PAGES } from "../router.js";
+import { MEDIA, STORIES } from "../scenes.js";
+import { BOOK_HREF, BOOKING_URL, COPYRIGHT, EMAIL, LINKEDIN, MAILTO, TAGLINE, TRADE_MARK } from "../site.js";
 import "./views.css";
 import "./pages.css";
 
@@ -15,10 +17,13 @@ import "./pages.css";
 export function StaticPage({ children }) {
   const main = useRef(null);
   useEffect(() => {
-    const stop = revealOnView(main.current);
-    const id = window.location.hash.slice(1), target = id && id !== "privacy" && document.getElementById(id);
+    const stop = revealOnView(main.current), still = driftScenes(main.current);
+    const id = window.location.hash.slice(1), target = id && document.getElementById(id);
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
-    return stop;
+    return () => {
+      stop();
+      still();
+    };
   }, []);
   return (
     <>
@@ -28,8 +33,8 @@ export function StaticPage({ children }) {
   );
 }
 
-/** "Book a Conversation": the booking tool once there is one, until then the hello form on Chat. */
-export function BookButton({ variant = "accent", children = "Book a Conversation" }) {
+/** A way to start a conversation: the booking tool once there is one, until then the Chat page. */
+export function BookButton({ variant = "accent", children = "Let’s Have a Conversation" }) {
   const external = BOOKING_URL ? { target: "_blank", rel: "noopener" } : {};
   return <Button href={BOOK_HREF} variant={variant} arrow {...external}>{children}</Button>;
 }
@@ -54,7 +59,7 @@ export function Section({ id, tone, className = "", label, title, intro, childre
 }
 
 /** The opening of a page: its headline beside a picture. */
-export function Hero({ eyebrow, title, sub, children, art, drawing }) {
+export function Hero({ eyebrow, title, sub, children, art, drawing, artClass = "" }) {
   return (
     <section className="sec hero" aria-labelledby="page-title">
       <div className="sec__in hero__in">
@@ -64,7 +69,7 @@ export function Hero({ eyebrow, title, sub, children, art, drawing }) {
           {sub && <p className="lead rv">{sub}</p>}
           {children}
         </div>
-        <div className="hero__art" aria-hidden={drawing ? "true" : undefined}>
+        <div className={`hero__art ${artClass}`.trim()} aria-hidden={drawing ? "true" : undefined}>
           {drawing ? <LineArt name={drawing} /> : art}
         </div>
       </div>
@@ -88,44 +93,42 @@ export function Cards({ items, className = "" }) {
   );
 }
 
-/** Numbered steps, each with an icon. */
-export function Steps({ items }) {
+/**
+ * The marigold band that ends a page: its question, a line or two, a way to get in touch, and,
+ * given `scene`, a paper scene beside them. `foot` is a closing line in italics.
+ */
+export function Closing({ title, text, children, scene, foot }) {
   return (
-    <ol className="steps">
-      {items.map(({ icon, title, text }, i) => (
-        <li key={title} className="step rv">
-          <div className="step__top">
-            <span className="step__n" aria-hidden="true">{i + 1}</span>
-            {icon && <Icon name={icon} />}
-          </div>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** The marigold band that ends a page. */
-export function Closing({ title, text, children }) {
-  return (
-    <section className="sec sec--marigold closing" aria-labelledby="closing-title">
+    <section className={`sec sec--marigold closing${scene ? " closing--scene" : ""}`} aria-labelledby="closing-title">
       <div className="sec__in closing__in">
-        <h2 className="display" id="closing-title">{title}</h2>
-        {text && <p className="lead">{text}</p>}
-        <div className="actions">{children || <BookButton variant="dark" />}</div>
+        {scene && <Scene scene={scene} className="closing__scene" />}
+        <div className="closing__text">
+          <h2 className="display" id="closing-title">{title}</h2>
+          {[].concat(text || []).map((line, i) => <p key={i} className={i ? "body" : "lead"}>{line}</p>)}
+          <div className="actions">{children || <BookButton variant="dark" />}</div>
+          {foot && <p className="closing__foot">{foot}</p>}
+        </div>
       </div>
     </section>
   );
 }
 
-/** A row of six plates: full, half or empty. */
-export function Plates({ fills, startHere, label }) {
+/** The email address as a link, free to wrap after its @ rather than partway through a word. */
+export function EmailLink() {
+  const [user, domain] = EMAIL.split("@");
+  return <a href={MAILTO}>{user}@<wbr />{domain}</a>;
+}
+
+/** The three stories as small pictures, each leading to its place on the Stories page. */
+export function StoryThumbs({ className = "" }) {
   return (
-    <ul className="plates" aria-label={label}>
-      {fills.map((fill, i) => (
-        <li key={i} className={`plate plate--${fill} rv`}>
-          {i === startHere && <span className="plate__note">Start here</span>}
+    <ul className={`thumbs ${className}`.trim()}>
+      {STORIES.map(({ id, stage, thumb, thumbAlt }) => (
+        <li key={id} className="rv">
+          <a className="thumb" href={`/stories#${id}`}>
+            <img src={`${MEDIA}${thumb}.webp`} alt={thumbAlt} width="800" height="600" loading="lazy" decoding="async" />
+            <span>{stage}</span>
+          </a>
         </li>
       ))}
     </ul>
@@ -149,10 +152,13 @@ function SiteFooter() {
           </ul>
         </nav>
         <ul className="site-foot__contact">
-          <li><Icon name="mail" /><a href={MAILTO}>{EMAIL}</a></li>
-          <li><Icon name="linkedin" /><a href={LINKEDIN} target="_blank" rel="noopener">linkedin.com/in/meenakshi-b10</a></li>
+          <li><Icon name="mail" /><EmailLink /></li>
+          <li><Icon name="linkedin" /><a href={LINKEDIN} target="_blank" rel="noopener">linkedin.com/in/<wbr />meenakshi-b10</a></li>
         </ul>
-        <p className="site-foot__legal">© 2026 Meenakshi Bharti · <a href="#privacy">Privacy notice</a></p>
+        <div className="site-foot__legal">
+          <p>{COPYRIGHT} {TRADE_MARK}</p>
+          <ul>{LEGAL.map(({ path, label }) => <li key={path}><a href={path}>{label}</a></li>)}</ul>
+        </div>
       </div>
     </footer>
   );

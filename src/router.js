@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 /** The site's pages, in the order the navigation shows them. Only KARM has the line drawn through it. */
 export const PAGES = [
   { path: "/", label: "Home" },
-  { path: "/karm", label: "KARM", title: "The KARM journey" },
+  { path: "/karm", label: "KARM", title: "The Method Behind KARM Practice" },
   { path: "/practice", label: "Practice" },
   { path: "/stories", label: "Stories" },
   { path: "/about", label: "About" },
@@ -11,10 +11,19 @@ export const PAGES = [
   { path: "/chat", label: "Chat", contact: true },
 ];
 
-/** The page for a path; trailing slashes are ignored, and an unknown path shows Home. */
+/** The short legal pages, linked from every footer. */
+export const LEGAL = [
+  { path: "/privacy", label: "Privacy policy" },
+  { path: "/terms", label: "Terms of use" },
+];
+
+/** Shown for an address the site doesn’t have. */
+export const NOT_FOUND = { path: "", label: "Page not found" };
+
+/** The page for a path; trailing slashes are ignored. */
 export function pageFor(path) {
   const clean = path.replace(/\/+$/, "") || "/";
-  return PAGES.find((p) => p.path === clean) || PAGES[0];
+  return [...PAGES, ...LEGAL].find((p) => p.path === clean) || NOT_FOUND;
 }
 
 /* Moving between pages without reloading: the address changes and the new page is drawn. */
@@ -37,15 +46,15 @@ export const usePath = () => useSyncExternalStore(subscribe, () => window.locati
 export function navigate(href) {
   const url = new URL(href, window.location.href);
   const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-  if (pageFor(url.pathname) === pageFor(window.location.pathname)) {
+  if (url.pathname === window.location.pathname && url.search === window.location.search) {
     const target = url.hash && document.getElementById(url.hash.slice(1));
     if (target) {
-      history.replaceState(null, "", url.pathname + url.hash);
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
       target.scrollIntoView({ behavior, block: "start" });
     } else window.scrollTo({ top: 0, behavior });
     return;
   }
-  history.pushState(null, "", url.pathname + url.hash);
+  history.pushState(null, "", url.pathname + url.search + url.hash);
   window.scrollTo(0, 0);
   notify();
 }

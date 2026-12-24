@@ -144,6 +144,13 @@ const ICONS = {
       <path className="acc-line" d="M11 18c3.5-.6 6.5 0 9 1.3M11 24c3.5-.6 6.5 0 9 1.3" />
     </>
   ),
+  menu: (
+    <>
+      <path d="M12 5h24v38H12V5ZM18 13h12" />
+      <path className="faint" d="M17 21h14M17 27h14M17 33h8" />
+      <circle className="acc" cx="30" cy="33" r="2.3" />
+    </>
+  ),
   door: (
     <>
       <path d="M12 42V7h24v35M6 42h36" />

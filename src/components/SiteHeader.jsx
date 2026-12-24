@@ -6,8 +6,8 @@ import "./SiteHeader.css";
 
 /**
  * The logo at the left, the pages in a glass pill at the centre, and a way to get in touch at
- * the right. On phones the pill names the page being read and opens the list of pages, with
- * Chat at its end.
+ * the right. On phones the pill names the page being read (or just says Menu, off the six pages)
+ * and opens the list of pages, with Chat at its end.
  */
 export default function SiteHeader({ page }) {
   const [scrolled, setScrolled] = useState(false);
@@ -57,7 +57,7 @@ export default function SiteHeader({ page }) {
 
       {/* Phones: one glass pill naming the page; it opens the list of pages below it. */}
       <button type="button" className="nav-toggle glass" popoverTarget="site-menu" aria-label={`Pages. You are on ${page.label}. Open the list`}>
-        <span>{page.label}</span>
+        <span>{PAGES.includes(page) ? page.label : "Menu"}</span>
         <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
       </button>
       <nav className="nav-menu glass" id="site-menu" popover="auto" ref={menu} aria-label="Pages">

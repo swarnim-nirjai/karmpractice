@@ -6,9 +6,9 @@ const EDGE_ROOM = { sideways: 24, downwards: 12 };
 /**
  * Moving through the site. Sideways, the mouse wheel and the keyboard glide the track
  * (trackpads scroll it natively). Downwards, on phones, the page scrolls natively.
- * In-page links (#about, #journey, #privacy…) travel to their target from anywhere.
+ * In-page links (#about, #journey…) travel to their target from anywhere.
  */
-export function createScroller(track, { isStack, reduced, privacy }) {
+export function createScroller(track, { isStack, reduced }) {
   const doc = document.documentElement;
   let target = 0, gliding = false, frame = 0;
 
@@ -45,10 +45,6 @@ export function createScroller(track, { isStack, reduced, privacy }) {
   }
 
   function goTo(id, instant = false) {
-    if (id === "privacy") {
-      if (!privacy.open) privacy.showModal();
-      return;
-    }
     const el = document.getElementById(id);
     if (!el) return;
     const isChapter = el.classList.contains("chapter");
@@ -95,7 +91,6 @@ export function createScroller(track, { isStack, reduced, privacy }) {
     const id = link?.getAttribute("href").slice(1);
     if (!id) return;
     e.preventDefault();
-    if (privacy.open && id !== "privacy") privacy.close();
     goTo(id);
   }
 

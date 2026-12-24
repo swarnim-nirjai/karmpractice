@@ -1,14 +1,9 @@
 import Button from "../components/Button.jsx";
 import Drawing from "../components/Drawing.jsx";
-import Painting from "../components/Painting.jsx";
-import portrait from "../assets/portrait.webp";
-import team from "../assets/story/team.webp";
-import pages from "../assets/story/pages.webp";
-import meeting from "../assets/story/meeting.webp";
-import family from "../assets/story/family.webp";
-import lamppost from "../assets/story/lamppost.webp";
-import lamp from "../assets/story/lamp.webp";
-import { TAGLINE } from "../site.js";
+import Icon from "../components/Icon.jsx";
+import Scene, { SceneTurn } from "../components/Scene.jsx";
+import { LEGAL } from "../router.js";
+import { COPYRIGHT, TAGLINE, TRADE_MARK } from "../site.js";
 import "./Karm.css";
 
 /**
@@ -19,12 +14,13 @@ export default function Karm() {
   return (
     <>
       <Intro />
-      <CheckUp />
+      <WhatIsKarm />
       <Journey />
-      <SixThings />
-      <WillItLast />
-      <WeakestLink />
+      <WhatHelps />
+      <Attention />
+      <AfterAdoption />
       <HowItWorks />
+      <Today />
       <Next />
     </>
   );
@@ -34,260 +30,274 @@ function Intro() {
   return (
     <section className="chapter" id="intro" aria-labelledby="karm-title">
       <div className="block home">
-        <Drawing name="logo" exit="left" className="home__art" label="The KARM Practice logo: one line drawn as a spiral, cut through by a diagonal." />
+        <Scene scene="karmIntro" eager art="frame" className="home__film" film="karm-intro-book" once />
         <div className="home__text">
-          <div className="journey">
-            <svg viewBox="0 0 440 24" aria-hidden="true">
-              <path className="ink" pathLength="1" style={{ "--dur": "1.3s", "--delay": "1.1s" }} d="M8 12 H218" />
-              <path className="dash" d="M226 12 H424" />
-              <circle className="dot d1" cx="8" cy="12" r="5" />
-              <circle className="dot dot--pub d2" cx="220" cy="12" r="7" />
-              <circle className="dot ring d3" cx="430" cy="12" r="5.5" />
-            </svg>
-            <ol><li>Kitchen</li><li>Table</li><li>Menu</li></ol>
-          </div>
-          <h1 className="display" id="karm-title">Where does your research <span className="hl">get stuck?</span></h1>
-          <p className="lead rv">KARM is a simple way to look at the road your research travels, from first finding to lasting change, and to spot where it might slow down.</p>
+          <h1 className="display" id="karm-title">The Method Behind KARM Practice</h1>
+          <p className="sub home__sub">Where does your research journey go from here?</p>
+          <p className="lead rv">Good research deserves more than a place on a shelf.</p>
+          <p className="body rv">But getting research into policy, practice or everyday use isn’t always straightforward. There are people to reach, decisions to influence, relationships to build and changes to sustain.</p>
+          <p className="body rv">Sometimes the journey moves smoothly. Sometimes it slows down. And sometimes it’s difficult to see why.</p>
+          <p className="lead rv"><strong>KARM helps you understand that journey, from the first idea to lasting change.</strong></p>
         </div>
-        <div className="home__points" data-art="points" data-notes="first finding|slowing down?|lasting change" />
+        <div className="home__points" data-art="points" data-notes="getting ready|finding the way|making change last" />
       </div>
     </section>
   );
 }
 
-function CheckUp() {
+/** The five questions KARM asks, a ring of the line round each icon. */
+const ASK = [
+  ["pin", "Where are we now?"],
+  ["route", "Where are we trying to get to?"],
+  ["handshake", "What’s helping us move forward?"],
+  ["door", "What might get in the way?"],
+  ["signpost", "What should we do next?"],
+];
+
+function WhatIsKarm() {
   return (
-    <section className="chapter" id="check-up" aria-labelledby="check-up-title">
+    <section className="chapter" id="what-is-karm" aria-labelledby="check-up-title">
       <div className="block why-a">
+        <p className="label">What is KARM?</p>
         <h2 className="display" id="check-up-title">A check-up for your research journey.</h2>
-        <p className="lead rv">Most research has a plan for the cooking: the question, the method, the report. Far fewer have a plan for getting the dish to the table, and keeping it there.</p>
+        <p className="lead rv">KARM stands for <strong>K</strong>nowledge <strong>A</strong>doption and <strong>R</strong>esearch <strong>M</strong>obilisation.</p>
+        <p className="body rv">It is a Research Impact Journey Diagnostic Method developed to help researchers and organisations understand how knowledge moves towards real-world use, where progress might become difficult, and what could help.</p>
       </div>
 
-      <div className="block row why-b">
-        <div className="why-b__text">
-          <p className="body rv">KARM, short for <strong>Knowledge Adoption and Research Mobilisation</strong>, is a method for spotting where that journey is likely to get stuck, and what may help most.</p>
-        </div>
-        <Drawing name="why" label="One-line drawing: a hand rising out of a ring, lifting a cube." />
+      <div className="block why-b">
+        <p className="lead rv">Think of it like planning a journey.</p>
+        <p className="body rv">You might know where you want to go, but that doesn’t mean you know what the road ahead looks like.</p>
+        <p className="body rv">KARM helps you step back and ask:</p>
+      </div>
+
+      <div className="block asks-path">
+        <ol className="path path--asks wash wash--mint" data-art="rings" data-items=".path__icon">
+          {ASK.map(([icon, question]) => (
+            <li key={question} className="path__step">
+              <span className="path__mark"><Icon name={icon} className="path__icon" /></span>
+              <p className="path__ask rv">{question}</p>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="block why-quote">
-        <blockquote className="quote rv">
-          <p>Most approaches ask, “What impact happened?”<br />KARM asks, “<em>Where might this journey stall, and what should we do about it?</em>”</p>
-        </blockquote>
+        <p className="asks__who">The idea is simple:</p>
+        <p className="asks__q rv">Understand the journey while there’s still time to shape it.</p>
         <div className="underline" data-art="underline" />
       </div>
 
       <div className="block why-outro">
-        <p className="lead rv">It’s like checking the road before a long drive, rather than counting the miles afterwards. KARM checks how ready your research is to make an impact. <span className="hl">It doesn’t measure the impact itself.</span></p>
+        <p className="lead rv">KARM doesn’t measure impact itself. <span className="hl">It helps us understand the conditions that can support or constrain the journey towards impact.</span></p>
       </div>
     </section>
   );
 }
 
-/** The five steps, one painting each, and the step most methods skip marked. */
-const STEPS = [
-  { src: team, alt: "Painting: a research team round a laptop, hands taking notes.", step: "Make it", daily: "Cook it" },
-  { src: pages, alt: "Painting: hands holding a tablet beside printed pages of charts.", step: "Share it", daily: "Serve it" },
-  { src: meeting, alt: "Painting: a meeting round a table, the KARM spiral lit above it.", step: "Decide", daily: "Choose it" },
-  { src: family, alt: "Painting: a wooden house, a family of three figures, and a key.", step: "Use it", daily: "Taste it", wide: true },
-  { src: lamppost, alt: "Painting: a lamp post over a city, its light the KARM spiral.", step: "Keep it", daily: "Order again", skipped: true },
+/** Before, during and beyond: the three parts of the journey KARM looks at. */
+const STAGES = [
+  {
+    icon: "seedling", when: "Before", name: "Getting ready", question: "Where could this research go?",
+    text: ["Even before a project begins, it’s worth thinking about who might use the findings, why they might matter and what could help them reach the right people."],
+  },
+  {
+    icon: "route", when: "During", name: "Finding the way", question: "Is the research moving towards use?",
+    text: ["As the work develops, relationships, timing, opportunities and decisions begin to shape its direction. KARM helps explore what’s working and where the journey might need attention."],
+  },
+  {
+    icon: "loop", when: "Beyond", name: "Making change last", question: "What happens after someone starts using the research?",
+    text: ["A new policy, programme or way of working may be adopted, but will it continue?", "KARM looks beyond initial uptake to consider what helps change become part of everyday practice."],
+  },
 ];
 
 function Journey() {
   return (
     <section className="chapter" id="journey" aria-labelledby="journey-title">
       <div className="block story-intro">
-        <h2 className="display" id="journey-title">The journey KARM looks at</h2>
-        <p className="lead rv">Most of us plan for the first step. KARM looks at all five, right through to the last.</p>
-        <p className="body rv">We’ve simplified the journey into five steps here. The full method has eight stages, from Discovery to Durability.</p>
+        <p className="label">The research journey</p>
+        <h2 className="display" id="journey-title">From a good idea to something that lasts.</h2>
+        <p className="lead rv">Research doesn’t suddenly become useful when a report is published or a project ends.</p>
+        <p className="body rv">It moves through different stages, involving different people, decisions and opportunities.</p>
+        <p className="lead rv"><strong>KARM looks at the journey as a whole</strong></p>
       </div>
 
-      {STEPS.map(({ src, alt, step, daily, wide, skipped }, i) => (
-        <div key={step} className={skipped ? "block row beat beat--skipped" : "block row beat"}>
-          <Painting src={src} alt={alt} width={960} height={wide ? 540 : 960} seed={i * 7919 + 13} pass={i % 2 ? "under" : "over"} className="beat__painting" />
-          <div className="beat__text">
-            <p className="step__num">Step {i + 1}</p>
-            <h3 className="display beat__title">{step}</h3>
-            <p className="step__in rv">In daily analogy</p>
-            <p className="sub step__daily rv">{daily}</p>
-            {skipped && <p className="step__flag rv"><span className="hl">The step most methods skip.</span></p>}
-          </div>
-        </div>
-      ))}
+      <div className="block steps-path">
+        <ol className="path path--stages wash wash--buttercream" data-art="rings" data-items=".path__icon">
+          {STAGES.map(({ icon, when, name, question, text }) => (
+            <li key={when} className="path__step">
+              <span className="path__mark"><Icon name={icon} className="path__icon" /></span>
+              <div className="path__text rv">
+                <p className="step__num">{when}</p>
+                <h3 className="display beat__title">{name}</h3>
+                <p className="path__question">{question}</p>
+                {text.map((line) => <p key={line} className="path__body">{line}</p>)}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
 
-      <div className="block row beat beat--end">
-        <Painting src={lamp} alt="Painting: a lamp whose glass holds the KARM spiral." width={960} height={960} seed={5 * 7919 + 13} pass="over" className="beat__painting" />
-        <div className="beat__text">
-          <p className="lead rv">A dish can be tasted once and forgotten. <strong>Real impact is when it stays on the menu.</strong></p>
-        </div>
+      <div className="block beat-end">
+        <p className="lead rv">Because getting somewhere matters. <span className="hl">But so does staying there.</span></p>
       </div>
     </section>
   );
 }
 
-const READY = [
-  ["Credibility", "Is the evidence sound?", "Is the recipe reliable?"],
-  ["Salience", "Does it help a real decision, at the right time?", "Is it what people are hungry for tonight?"],
-];
-const TRAVEL = [
-  ["Legitimacy", "Was the process fair and inclusive?", "Were the right people at the table?"],
-  ["Trust", "Do people trust who is sharing it?", "Do the diners trust the cook?"],
-  ["Co-creation", "Did the people who’d use it help shape it?", "Did the diners help plan the menu?"],
-  ["Network reach", "Can it reach people who can act on it?", "Is there a door from the kitchen to the dining room?"],
+/** What matters, and the question KARM asks about it. */
+const CONDITIONS = [
+  ["Credibility", "Is the research trustworthy?", "book"],
+  ["Relevance", "Does it address something people need or care about?", "clock"],
+  ["Legitimacy", "Have different perspectives been considered fairly?", "chair"],
+  ["Trust", "Are the relationships there to support its use?", "handshake"],
+  ["Involvement", "Have the people who might use the research helped shape the journey?", "speech"],
+  ["Connections", "Can the research reach people who are able to act on it?", "person"],
 ];
 
-const Things = ({ list }) => (
-  <ul className="offers things">
-    {list.map(([name, question, daily]) => (
-      <li key={name} className="rv"><strong>{name}</strong>{question}<em>{daily}</em></li>
-    ))}
-  </ul>
-);
-
-function SixThings() {
+function WhatHelps() {
   return (
-    <section className="chapter" id="six-things" aria-labelledby="six-title">
-      <div className="block row banner">
-        <div className="banner__text">
-          <h2 className="display" id="six-title">What helps a dish reach the table?</h2>
-          <p className="lead">KARM looks at six things. Think of them as six questions a good host would ask.</p>
-        </div>
-        <Drawing name="practice" label="One-line drawing: a figure finding a way through a maze of paths." />
+    <section className="chapter" id="what-helps" aria-labelledby="helps-title">
+      <div className="block banner">
+        <p className="label">What helps research move forward?</p>
+        <h2 className="display" id="helps-title">Good evidence is important. But it doesn’t travel alone.</h2>
+        <p className="lead"><strong>Research can be excellent and still struggle to reach the people who could use it.</strong></p>
+      </div>
+
+      <div className="block helps-why">
+        <p className="body rv">That’s because moving knowledge into action involves more than producing strong findings.</p>
+        <p className="body rv">KARM considers several connected questions.</p>
       </div>
 
       <div className="block six">
-        <h3 className="sub">First, is it ready to leave the kitchen?</h3>
-        <Things list={READY} />
-      </div>
-
-      <div className="block six">
-        <h3 className="sub">Then, can it travel?</h3>
-        <Things list={TRAVEL} />
+        <ul className="offers offers--six" aria-label="What matters, and the question KARM asks">
+          {CONDITIONS.map(([name, question, icon]) => (
+            <li key={name} className="rv"><Icon name={icon} /><strong>{name}</strong>{question}</li>
+          ))}
+        </ul>
+        <p className="body small rv">KARM builds on Cash and colleagues (2002) and other work on how knowledge moves into use. It has been tested on published research across five policy areas, and an external expert review is planned.</p>
       </div>
 
       <div className="block six-close">
-        <p className="lead rv"><span className="hl">Good research needs both.</span> A great recipe nobody can reach goes uneaten, and so does a well-connected cook with a doubtful recipe.</p>
+        <p className="lead rv">These conditions don’t work in isolation.</p>
+        <p className="body rv">A project may have excellent evidence but limited access to decision-makers. Another may have strong relationships but need a clearer understanding of what its intended users need.</p>
+        <p className="body rv">And sometimes, the conditions are already in place.</p>
+        <p className="lead rv"><strong>KARM helps bring these different paths of the journey into view.</strong></p>
       </div>
     </section>
   );
 }
 
-const LASTING = [
-  ["Who owns it?", "Is there a named person or team responsible for making it happen?"],
-  ["What keeps it going?", "Is there training, funding, a champion or a way of checking it’s still happening?"],
-  ["What survives when people move on?", "Is the change written into how things are normally done?"],
-];
-
-function WillItLast() {
+function Attention() {
   return (
-    <section className="chapter chapter--night" id="will-it-last" aria-labelledby="last-title">
-      <div className="block row book-a">
-        <div className="book-a__text">
-          <p className="label">Will it last?</p>
-          <h2 className="display" id="last-title">Getting it onto the table is only half the job.</h2>
-        </div>
-        <Drawing name="book" label="One-line drawing: two open hands holding a small tree inside a ring, with cubes rising around it." />
+    <section className="chapter" id="attention" aria-labelledby="attention-title">
+      <div className="block engage-a">
+        <p className="label">Where might the journey need attention?</p>
+        <h2 className="display" id="attention-title">Sometimes, one small obstacle makes a big difference.</h2>
       </div>
 
-      <div className="block last-why">
-        <p className="body rv">Many research journeys succeed once, then fade. A policy changes, then quietly changes back. A new way of working disappears when the person leading it moves on.</p>
-        <p className="lead rv">KARM treats lasting change as a core part of the method, not an afterthought. It asks three questions:</p>
+      <div className="block story-text">
+        <p className="lead rv">Imagine you’ve prepared a wonderful meal.</p>
+        <p className="body rv">The ingredients are good, everything is ready, and you’ve invited the right people.</p>
+        <p className="lead rv">But the door to the dining room is locked.</p>
+        <p className="body rv">Making another dish won’t solve the problem.</p>
       </div>
 
-      <div className="block why-loop">
-        <div
-          className="loop"
-          data-art="infinity"
-          data-notes={LASTING.map(([q]) => q).join("|")}
-          role="img"
-          aria-label="Line drawing of an infinity loop, marked at three points: who owns it, what keeps it going, and what survives when people move on."
-        />
-        <ol className="questions">
-          {LASTING.map(([q, text]) => <li key={q} className="rv"><strong>{q}</strong> {text}</li>)}
-        </ol>
+      <div className="block door">
+        <SceneTurn first="doorClosed" second="doorOpen" turnAt="#door-turn" art="frame" className="door__scene" />
       </div>
 
-      <div className="block last-close">
-        <p className="lead rv">A meal that’s cooked once is a good evening. <span className="hl">A dish that stays on the menu, whoever is in the kitchen, is real impact.</span></p>
-        <p className="body rv">KARM also asks how you’ll show that change happened, so that influence is recorded and not just assumed.</p>
-      </div>
-    </section>
-  );
-}
-
-const RISKS = [
-  ["Low risk", "no weak areas. The journey should progress."],
-  ["Medium risk", "one weak area. A targeted fix is needed."],
-  ["High risk", "two weak areas. Progress is uncertain."],
-  ["Critical risk", "three or more. The journey is likely to stall."],
-];
-
-function WeakestLink() {
-  return (
-    <section className="chapter" id="weakest-link" aria-labelledby="weakest-title">
-      <div className="block row engage-a">
-        <div className="engage-a__text">
-          <p className="label">The weakest link</p>
-          <h2 className="display" id="weakest-title">One locked door can stop the whole meal.</h2>
-        </div>
-        <Drawing name="engage" label="One-line drawing: a seated figure inside a turning gyroscope, resting on a stack of cubes." />
-      </div>
-
-      <div className="block weak-text">
-        <p className="body rv">Many methods average everything out, so five good scores and one poor one still look like a pass. KARM looks for the <strong>weakest link</strong>.</p>
-        <p className="lead rv">Picture a kitchen with a brilliant chef and a lovely recipe, but the door to the dining room is locked. It doesn’t matter how good the food is. Nobody is eating it.</p>
-      </div>
-
-      <div className="block weak-plates">
-        <ul className="plates" aria-label="Six plates: five full, one empty, marked Start here.">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <li key={i} className={i === 4 ? "plate plate--empty rv" : "plate rv"}>
-              {i === 4 && <span className="plate__note">Start here</span>}
-            </li>
-          ))}
-        </ul>
-        <p className="body rv">KARM rates each area as strong, plausible or weak, and counts the weak ones to show how likely your journey is to stall:</p>
-        <ol className="risks">
-          {RISKS.map(([level, text], i) => (
-            <li key={level} className="rv" style={{ "--level": i + 1 }}><span className="risks__dial" aria-hidden="true" /><strong>{level}:</strong> {text}</li>
-          ))}
-        </ol>
+      <div className="block story-text">
+        <p className="lead rv">Research journeys can be a little like that.</p>
+        <p className="body rv">Sometimes the evidence is strong, but an important relationship is missing. Sometimes people are interested, but nobody has responsibility for taking the next step.</p>
+        <p className="lead rv" id="door-turn"><span className="hl">KARM helps identify the conditions that may be affecting progress.</span></p>
+        <p className="body rv">It also recognises that not knowing something isn’t the same as something being wrong.</p>
+        <p className="body rv">Where the evidence is unclear, KARM helps identify what needs to be understood before drawing conclusions.</p>
       </div>
 
       <div className="block weak-close">
-        <p className="lead rv">That’s why KARM names your main bottleneck. <span className="hl">Fixing the one thing that matters is more useful than worrying about everything.</span></p>
-        <p className="body small rv">KARM draws on existing research on how knowledge moves into use, and we plan to share how it performs as it is tested.</p>
+        <p className="lead rv">The aim isn’t to find problems everywhere. <strong>It’s to understand what matters most and where attention might make a difference.</strong></p>
+      </div>
+    </section>
+  );
+}
+
+function AfterAdoption() {
+  return (
+    <section className="chapter chapter--night" id="after-adoption" aria-labelledby="last-title">
+      <div className="block book-a">
+        <p className="label">What happens after adoption?</p>
+        <h2 className="display" id="last-title">Getting there is only part of the journey.</h2>
+      </div>
+
+      <div className="block last-why">
+        <p className="lead rv">Imagine a new approach is introduced in a school, hospital or government department.</p>
+        <p className="body rv">People begin using it. The early results are promising.</p>
+        <p className="lead rv">Then the project ends.</p>
+        <p className="body rv">What happens next?</p>
+        <p className="body rv">Does the change become part of how things are normally done?</p>
+        <p className="body rv">Or does it gradually disappear?</p>
+      </div>
+
+      <div className="block why-loop">
+        <p className="body rv">KARM considers these questions because lasting change needs more than a successful beginning.</p>
+        <figure className="handover">
+          <Drawing name="handover" label="One-line drawing: a covered dish passing from one pair of hands to another." />
+          <figcaption className="written"><Icon name="book" /><span>Written down.</span></figcaption>
+        </figure>
+        <p className="body rv">It also looks at how organisations can recognise and document what changes along the way, rather than simply assuming that use has led to impact.</p>
+      </div>
+
+      <div className="block last-close">
+        <p className="lead rv">A journey doesn’t end when research is adopted. <span className="hl">What happens afterwards matters too.</span></p>
       </div>
     </section>
   );
 }
 
 const HOW = [
-  ["We look.", <>We start with a plain question: <em>who needs to do what differently because of this research?</em> Then we go through your journey using the questions above, scoring only what’s actually there, not hopes or plans.</>],
-  ["We name.", "We point to the main thing holding it back and give an honest sense of the risk."],
-  ["We suggest.", <>We give practical next steps with a timeframe, like <em>“find three champions in the next six months,”</em> not <em>“do more engagement.”</em></>],
+  ["magnifier", "We explore", "We begin by understanding the research, its intended users and the change it hopes to support."],
+  ["route", "We make sense of the journey", "We examine what’s helping, what may be getting in the way and what still needs to be understood."],
+  ["signpost", "We look ahead", "We identify practical next steps, considering what needs to happen and who may be able to help."],
 ];
 
 function HowItWorks() {
   return (
     <section className="chapter" id="how-it-works" aria-labelledby="how-title">
-      <div className="block row about-a">
-        <div className="about-a__text">
-          <p className="label">How it works</p>
-          <h2 className="display" id="how-title">Look. Name. Suggest.</h2>
-        </div>
-        <Drawing name="about" label="One-line drawing: a figure standing on a ring that circles a globe." />
+      <div className="block about-a">
+        <p className="label">How does KARM work?</p>
+        <h2 className="display" id="how-title">Look at the journey. Understand what matters. Find a way forward.</h2>
+        <p className="body rv">KARM brings together evidence, context and practical questions to help researchers and organisations understand their research journeys.</p>
+        <p className="body rv">In practice, this means three things.</p>
       </div>
 
       <div className="block how-steps">
-        <ol className="items">
-          {HOW.map(([title, text]) => <li key={title} className="rv"><strong>{title}</strong>{text}</li>)}
+        <ol className="items wash wash--blue" data-art="rings" data-items=".items__icon">
+          {HOW.map(([icon, title, text]) => (
+            <li key={title}>
+              <span className="items__mark"><Icon name={icon} className="items__icon" /></span>
+              <div className="rv"><strong>{title}</strong>{text}</div>
+            </li>
+          ))}
         </ol>
       </div>
 
       <div className="block how-notes">
-        <p className="body rv">KARM works alongside the methods you may already use, like theories of change or impact case studies. It adds the one thing they usually leave out: a look ahead at where the journey is likely to stall.</p>
-        <p className="body small rv">KARM builds on Cash and colleagues (2002) and other work on how knowledge moves into use. It has been tested on published research across five policy areas, and an external expert review is planned.</p>
+        <p className="body rv">The result is a clearer understanding of the journey and a more informed way forward.</p>
+        <p className="lead rv">Not another complicated framework to manage. <span className="hl">Just a more thoughtful way to understand what your research needs next.</span></p>
+      </div>
+    </section>
+  );
+}
+
+function Today() {
+  return (
+    <section className="chapter" id="today" aria-labelledby="today-title">
+      <div className="block today">
+        <p className="label">Where KARM stands today</p>
+        <h2 className="display" id="today-title">A method that’s continuing to grow.</h2>
+        <p className="body rv">KARM has been developed through research, practical experience and questions drawn from the wider fields of knowledge mobilisation, research impact and evidence use.</p>
+        <p className="lead rv">It is an emerging methodology.</p>
+        <p className="body rv">Its ideas and applications are continuing to be explored through illustrative cases, practitioner conversations and a developing programme of testing and validation.</p>
       </div>
     </section>
   );
@@ -296,16 +306,24 @@ function HowItWorks() {
 function Next() {
   return (
     <section className="chapter" id="next" aria-labelledby="next-title">
-      <div className="block row about-me">
-        <div className="portrait" data-art="arch">
-          <img src={portrait} alt="Painted portrait of Meenakshi Bharti" width="664" height="720" />
-        </div>
-        <div className="about-me__text">
-          <h2 className="display" id="next-title">Curious how this could help you?</h2>
-          <p className="lead rv">Now you know how KARM thinks. Next, see what it could look like for your own work.</p>
-          <div className="actions rv">
-            <Button href="/practice" arrow>See how KARM can help you</Button>
-          </div>
+      <div className="block about-me">
+        <h2 className="display" id="next-title">Every research journey is different.</h2>
+        <p className="lead rv">Some are just beginning.</p>
+        <p className="lead rv">Some are finding their way.</p>
+        <p className="lead rv">Others have already reached people and places where they’re making a difference.</p>
+        <p className="body rv">Wherever your research is on that journey, there may be something worth understanding, strengthening or exploring further.</p>
+      </div>
+
+      <div className="block road">
+        <Scene scene="karmClosing" art="frame" className="road__scene" />
+      </div>
+
+      <div className="block next-go">
+        <p className="sub rv">Curious what KARM could help you see?</p>
+        <p className="lead rv">Let’s start with a conversation.</p>
+        <div className="actions rv">
+          <Button href="/practice" arrow>See How KARM Can Help You</Button>
+          <Button href="/stories" variant="line">Explore Research Journeys</Button>
         </div>
       </div>
 
@@ -314,8 +332,8 @@ function Next() {
         <footer className="foot">
           <span className="foot__name">KARM Practice</span>
           <p>{TAGLINE}.</p>
-          <p><a href="#privacy">Privacy notice</a> · <a href="#intro">Back to the start</a></p>
-          <p className="foot__legal">© 2026 Meenakshi Bharti</p>
+          <p>{LEGAL.map(({ path, label }) => <span key={path}><a href={path}>{label}</a> · </span>)}<a href="#intro">Back to the start</a></p>
+          <p className="foot__legal">{COPYRIGHT} {TRADE_MARK}</p>
         </footer>
       </div>
     </section>
