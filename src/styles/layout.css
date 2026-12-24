@@ -5,7 +5,7 @@
 .track::-webkit-scrollbar { display: none; }
 
 .chapter { --thread: var(--line); position: relative; flex: none; display: flex; align-items: stretch; height: 100%; padding: var(--top) 0 var(--dock); }
-.chapter--night { --thread: var(--night-line); --ink: var(--night-ink); --ink-2: var(--night-ink-2); --voice: var(--night-voice); --rule: var(--night-rule); --line: var(--night-ink); background: var(--night) var(--grid-ivory) 0 0 / var(--grid-tile) var(--grid-tile); color: var(--night-ink); }
+.chapter--night { --thread: var(--night-line); --ink: var(--night-ink); --ink-2: var(--night-ink-2); --voice: var(--night-voice); --rule: var(--night-rule); --line: var(--night-ink); background: var(--night) var(--grid-ivory) 0 0 / var(--grid-tile) var(--grid-tile); color: var(--night-ink); --haze: rgb(20 33 61 / .84); }
 .chapter--night .btn--line { color: var(--night-ink); }
 .chapter--night .btn--line:hover { background: var(--night-ink); color: var(--night); }
 
@@ -28,7 +28,7 @@
 .pin { position: absolute; width: 0.6875rem; height: 0.6875rem; margin: -0.3438rem 0 0 -0.3438rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--line); transform: scale(0); transition: transform .45s cubic-bezier(.3, 1.7, .5, 1); }
 .pin.night { box-shadow: 0 0 0 1.5px var(--night-ink); }
 .pin.on { transform: scale(1); }
-.pin-note { position: absolute; font: 500 calc(1.1875rem * var(--s, 1))/1.05 var(--hand); color: var(--ink-2); white-space: nowrap; opacity: 0; transition: opacity .7s .15s; }
+.pin-note { position: absolute; padding: 0 .25em; border-radius: .4em; font: 500 calc(1.1875rem * var(--s, 1))/1.05 var(--hand); color: var(--ink-2); white-space: nowrap; background: var(--haze); box-shadow: 0 0 .5em .2em var(--haze); opacity: 0; transition: opacity .7s .15s; }
 .pin-note.on { opacity: 1; }
 
 /* Reveal on first view (classes added by the engine) */

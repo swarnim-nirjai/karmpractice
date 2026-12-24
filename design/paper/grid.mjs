@@ -10,7 +10,7 @@ const RADIUS = [0.55, 0.85], ACROSS = 0.4, ALONG = 0.3, MISSING = 0.12, CROSS_R 
 // The three tiles share one geometry and differ only in colour and opacity: ink on the light bands, ivory on the midnight ones, muted ink on marigold.
 // The ink levels are a step above the others so the grid still reads on a plain 1× monitor, where a sub-pixel dot loses most of its weight.
 const TILES = {
-  ink: { fill: "#14213D", levels: [0.22, 0.36, 0.52], cross: 0.58 },
+  ink: { fill: "#14213D", levels: [0.18, 0.3, 0.44], cross: 0.5 },
   ivory: { fill: "#F7F3EA", levels: [0.1, 0.16, 0.24], cross: 0.28 },
   dark: { fill: "#14213D", levels: [0.1, 0.16, 0.24], cross: 0.28 },
 };

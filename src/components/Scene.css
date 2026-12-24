@@ -36,7 +36,7 @@
 }
 
 /* A soft pastel wash behind line-work, with the paper grain over it at 8% (texture kit) */
-.wash { position: relative; isolation: isolate; border-radius: 1.25rem; background: var(--wash-colour, var(--mint)) var(--wash-image, none) center / cover no-repeat; }
+.wash { position: relative; isolation: isolate; border-radius: 1.25rem; --haze: color-mix(in srgb, var(--wash-colour, var(--mint)) 78%, transparent); background: var(--wash-colour, var(--mint)) var(--wash-image, none) center / cover no-repeat; }
 .wash::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: url("/media/karm-tex-paper-grain.webp") 0 0 / 32rem; opacity: .08; pointer-events: none; }
 .wash--mint { --wash-colour: var(--mint); --wash-image: url("/media/karm-bg-wash-mint.webp"); }
 .wash--rose { --wash-colour: var(--rose); --wash-image: url("/media/karm-bg-wash-rose.webp"); }

@@ -3,7 +3,13 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); }
 /* The page is ivory with a dotted grid over it; the bands and chapters that are not dark let it show through. */
-html { background: var(--paper) var(--grid-ink) 0 0 / var(--grid-tile) var(--grid-tile); }
+html { background: var(--paper) var(--grid-ink) 0 0 / var(--grid-tile) var(--grid-tile); --haze: rgb(247 243 234 / .84); }
+/* The haze: every run of words sits on a soft patch of its band's own colour, feathered at the edges, so the grid
+   stays in the margins and between blocks and recedes under the copy. Each band sets --haze to its colour; panels
+   with a ground of their own (cards, washes, the hero scrim, the header) switch it off. */
+.haze, p, h1, h2, h3, h4, dt, dd, cite, .label, .stages li, .timeline li, .offers li, .path__step, .thumb span { background: var(--haze); box-shadow: 0 0 .9em .6em var(--haze); }
+.hero__over, .site-head, .card, .way, .items li, .karm-q, .connect__ways li, .scene, .btn, .skip { --haze: transparent; }
+
 body { font: 400 1rem/1.6 var(--text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 p { margin: 0 0 1em; }
 h1, h2, h3 { margin: 0; }
