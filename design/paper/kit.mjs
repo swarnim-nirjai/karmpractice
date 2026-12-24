@@ -89,11 +89,11 @@ export const stroke = (d, colour, w, a = {}) => `<path d="${d}"${attrs({ fill: "
 export const rot = (deg, cx, cy) => `rotate(${f(deg)} ${f(cx)} ${f(cy)})`;
 export const T = { rot, move: (x, y) => `translate(${f(x)} ${f(y)})`, scale: (s, cx = 0, cy = 0) => `translate(${f(cx)} ${f(cy)}) scale(${s}) translate(${f(-cx)} ${f(-cy)})` };
 
-/* A piece of card: the shadows and edge light every cut-out carries. */
+/* A painted piece: a soft shadow beneath it, its form turned to the light. */
 export const cut = (children, a = {}) => g(children, { filter: "url(#cut)", ...a });
-/** A piece standing further off what is behind it: a deeper, softer shadow. */
+/** A piece standing well clear of what is behind it: a deeper, wider shadow. */
 export const raised = (children, a = {}) => g(children, { filter: "url(#raised)", ...a });
-/** A piece far away: a faint shadow, a touch out of focus. */
+/** A piece far away: barely a shadow, its colour cooled toward the sky, a touch softer. */
 export const far = (children, a = {}) => g(children, { filter: "url(#far)", ...a });
 /** A thin piece lying flat (a line of thread, a shadow-less mark). */
 export const flat = (children, a = {}) => g(children, { filter: "url(#flat)", ...a });
@@ -102,9 +102,44 @@ let ids = 0;
 export const uid = (p = "k") => `${p}${++ids}`;
 
 /**
- * The filters, sized to the scene: `u` is one hundredth of its shorter side. Each cut piece gets
- * a close contact shadow, a wide ambient shadow, a sliver of light along the edges that face the
- * key light (upper left), a sliver of shade along the others, and the paper's tooth.
+ * The brush: a field of strokes laid over the whole frame, each a short rounded mark in a grey a
+ * little above or below mid-grey. Blended in overlay, the lighter marks lift the paint and the
+ * darker ones sink it, and `#relief` lights their ridges. Above the horizon the strokes are long,
+ * thin and nearly level, as a sky is laid in; below it they are shorter, thicker, and fan a
+ * little with the perspective. Above `calmTop` (a headline zone) they are sparse and faint.
+ * Covers the box (x0, y0, W, H); `render.mjs` lays it over the painting.
+ */
+export function brush(x0, y0, W, H, u, { horizon = y0 + 0.55 * H, calmTop = -Infinity, seed = 7, density = 1, dev = 1 } = {}) {
+  const r = rng(seed * 7919 + Math.round(W + H));
+  const gauss = () => (r() + r() + r() - 1.5) * 2;
+  const marks = [];
+  const mark = (x, y, L, h, deg, d) => {
+    const v = Math.max(70, Math.min(190, Math.round(128 + d * dev)));
+    marks.push(`<rect x="${f(x - L / 2)}" y="${f(y - h / 2)}" width="${f(L)}" height="${f(h)}" rx="${f(h / 2)}" fill="rgb(${v},${v},${v})" transform="rotate(${f(deg)} ${f(x)} ${f(y)})"/>`);
+  };
+  const skyH = Math.max(0, Math.min(H, horizon - y0)), groundH = H - skyH;
+  const n1 = Math.round((density * 1.7 * W * skyH) / (18 * u * u));
+  for (let i = 0; i < n1; i++) {
+    const x = x0 + r() * W, y = y0 + r() * skyH, calm = y < calmTop, long = r() < 0.12;
+    if (calm && r() < 0.45) continue;
+    mark(x, y, (long ? 18 + 14 * r() : 6 + 10 * r()) * u, (0.8 + 1.4 * r()) * u, (r() - 0.5) * 7, gauss() * (calm ? 10 : 22));
+  }
+  const n2 = Math.round((density * 1.7 * W * groundH) / (5.5 * u * u));
+  for (let i = 0; i < n2; i++) {
+    const x = x0 + r() * W, y = y0 + skyH + r() * groundH;
+    const fan = ((x - x0 - W / 2) / W) * 14 * Math.min(1, (y - y0 - skyH) / Math.max(1, 0.5 * groundH));
+    mark(x, y, (2.5 + 6 * r()) * u, (0.5 + 1.0 * r()) * u, (r() - 0.5) * 22 + fan, gauss() * 26);
+  }
+  return `<rect x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}" fill="#808080"/>` + marks.join("");
+}
+
+/**
+ * The filters, sized to the scene: `u` is one hundredth of its shorter side. Each piece carries
+ * a soft shadow and has its form modelled by the key light (edges turned toward it lighter, edges
+ * away darker). `#oil` is the painting pass over a whole frame: the vector edges soften and waver
+ * as a loaded brush leaves them, and the colour deepens. `#relief` lights the brush field (see
+ * `brush`). `#linen` is the weave of the canvas. The varnish (key light, vignette, linen) goes on
+ * in the page's CSS, so a film and its still, or the layers of a parallax scene, all match.
  */
 export function defs(u, W, H) {
   const shade = (sd, dx, dy, op, name) => `
@@ -112,37 +147,55 @@ export function defs(u, W, H) {
     <feOffset in="${name}b" dx="${f(dx)}" dy="${f(dy)}" result="${name}o"/>
     <feFlood flood-color="${C.shadow}" flood-opacity="${op}" result="${name}c"/>
     <feComposite in="${name}c" in2="${name}o" operator="in" result="${name}"/>`;
-  const rims = (k = 1) => `
-    <feOffset in="SourceAlpha" dx="${f(0.16 * u * k)}" dy="${f(0.22 * u * k)}" result="rl1"/>
-    <feComposite in="SourceAlpha" in2="rl1" operator="out" result="rl2"/>
-    <feFlood flood-color="#FFFFFF" flood-opacity=".5" result="rl3"/>
-    <feComposite in="rl3" in2="rl2" operator="in" result="rimLight"/>
-    <feOffset in="SourceAlpha" dx="${f(-0.12 * u * k)}" dy="${f(-0.16 * u * k)}" result="rd1"/>
-    <feComposite in="SourceAlpha" in2="rd1" operator="out" result="rd2"/>
-    <feFlood flood-color="${C.shadow}" flood-opacity=".16" result="rd3"/>
-    <feComposite in="rd3" in2="rd2" operator="in" result="rimDark"/>`;
-  const tooth = `
-    <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="2" seed="5" result="tn"/>
-    <feColorMatrix in="tn" type="matrix" values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .17  0 0 0 .5 -.1" result="tn2"/>
-    <feComposite in="tn2" in2="SourceAlpha" operator="in" result="tn3"/>
-    <feComponentTransfer in="tn3" result="tooth"><feFuncA type="linear" slope=".3"/></feComponentTransfer>`;
+  const form = (k = 1) => `
+    <feGaussianBlur in="SourceAlpha" stdDeviation="${f(0.3 * u * k)}" result="fb"/>
+    <feDiffuseLighting in="fb" surfaceScale="${f(0.18 * u * k)}" diffuseConstant="1.1" lighting-color="#FFFFFF" result="fl"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting>
+    <feComposite in="fl" in2="SourceGraphic" operator="arithmetic" k1=".6" k2="0" k3=".4" k4="0" result="fm"/>
+    <feComposite in="fm" in2="SourceAlpha" operator="in" result="piece"/>`;
   const merge = (list) => `<feMerge>${list.map((n) => `<feMergeNode in="${n}"/>`).join("")}</feMerge>`;
+  const grey = (inp, out) => `<feColorMatrix in="${inp}" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="${out}"/>`;
+  const gamma = (e) => ["R", "G", "B"].map((c) => `<feFunc${c} type="gamma" amplitude="1" exponent="${e}" offset="0"/>`).join("");
   return `<defs>
   <filter id="cut" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
-    ${shade(1.5 * u, 0.5 * u, 1.3 * u, ".17", "ambient")}${shade(0.34 * u, 0.22 * u, 0.5 * u, ".4", "contact")}${rims()}${tooth}
-    ${merge(["ambient", "contact", "SourceGraphic", "rimDark", "rimLight", "tooth"])}
+    ${shade(1.1 * u, 0.45 * u, 1.0 * u, ".12", "ambient")}${shade(0.45 * u, 0.2 * u, 0.4 * u, ".2", "contact")}${form()}
+    ${merge(["ambient", "contact", "piece"])}
   </filter>
   <filter id="raised" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
-    ${shade(2.8 * u, 0.9 * u, 2.6 * u, ".22", "ambient")}${shade(0.5 * u, 0.3 * u, 0.9 * u, ".34", "contact")}${rims(1.2)}${tooth}
-    ${merge(["ambient", "contact", "SourceGraphic", "rimDark", "rimLight", "tooth"])}
+    ${shade(2.4 * u, 0.8 * u, 2.2 * u, ".16", "ambient")}${shade(0.6 * u, 0.3 * u, 0.7 * u, ".2", "contact")}${form(1.15)}
+    ${merge(["ambient", "contact", "piece"])}
   </filter>
   <filter id="far" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">
-    ${shade(1.2 * u, 0.3 * u, 0.8 * u, ".12", "ambient")}${shade(0.3 * u, 0.15 * u, 0.3 * u, ".22", "contact")}${rims(0.8)}${tooth}
-    ${merge(["ambient", "contact", "SourceGraphic", "rimDark", "rimLight", "tooth"])}
-    <feGaussianBlur stdDeviation="${f(0.07 * u)}"/>
+    ${shade(1.0 * u, 0.3 * u, 0.6 * u, ".05", "ambient")}${form(0.8)}
+    <feFlood flood-color="#EDE6D6" flood-opacity=".35" result="tintc"/><feComposite in="tintc" in2="SourceAlpha" operator="in" result="tint"/>
+    ${merge(["ambient", "piece", "tint"])}
+    <feGaussianBlur stdDeviation="${f(0.04 * u)}"/>
   </filter>
   <filter id="flat" x="-10%" y="-10%" width="120%" height="130%" color-interpolation-filters="sRGB">
-    ${shade(0.2 * u, 0.1 * u, 0.2 * u, ".22", "contact")}${merge(["contact", "SourceGraphic"])}
+    ${shade(0.25 * u, 0.1 * u, 0.2 * u, ".14", "contact")}${merge(["contact", "SourceGraphic"])}
+  </filter>
+  <filter id="oil" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="${f(0.04 * u)}" result="wet"/>
+    <feTurbulence type="fractalNoise" baseFrequency="${(1 / (5 * u)).toFixed(6)} ${(1 / (3 * u)).toFixed(6)}" numOctaves="1" seed="5" result="wave"/>
+    <feDisplacementMap in="wet" in2="wave" scale="${f(0.14 * u)}" xChannelSelector="R" yChannelSelector="G" result="painted"/>
+    <feColorMatrix in="painted" type="saturate" values="1.18" result="rich"/>
+    <feComponentTransfer in="rich" result="deep">${gamma(1.18)}</feComponentTransfer>
+    <feComposite in="deep" in2="painted" operator="in"/>
+  </filter>
+  <filter id="relief" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="${f(0.06 * u)}" result="soft"/>
+    <feColorMatrix in="soft" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  .3 .59 .11 0 0" result="hmap"/>
+    <feDiffuseLighting in="hmap" surfaceScale="6" diffuseConstant="1" lighting-color="#FFFFFF" result="lit"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting>
+    <feSpecularLighting in="hmap" surfaceScale="6" specularConstant=".25" specularExponent="16" lighting-color="#FFFFFF" result="spec"><feDistantLight azimuth="225" elevation="40"/></feSpecularLighting>
+    <feComposite in="soft" in2="lit" operator="arithmetic" k1="0" k2=".7" k3=".4" k4="0" result="mix"/>
+    <feComposite in="mix" in2="spec" operator="arithmetic" k1="0" k2="1" k3=".25" k4="0" result="mix2"/>
+    <feComponentTransfer in="mix2"><feFuncR type="linear" slope=".75" intercept="-.01"/><feFuncG type="linear" slope=".75" intercept="-.01"/><feFuncB type="linear" slope=".75" intercept="-.01"/><feFuncA type="table" tableValues="1 1"/></feComponentTransfer>
+  </filter>
+  <filter id="linen" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="${(1 / (60 * u)).toFixed(6)} ${(1 / (0.42 * u)).toFixed(6)}" numOctaves="2" seed="3" stitchTiles="stitch" result="a"/>
+    <feTurbulence type="fractalNoise" baseFrequency="${(1 / (0.42 * u)).toFixed(6)} ${(1 / (60 * u)).toFixed(6)}" numOctaves="2" seed="4" stitchTiles="stitch" result="b"/>
+    ${grey("a", "ag")}${grey("b", "bg")}
+    <feComposite in="ag" in2="bg" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="ab"/>
+    <feComponentTransfer in="ab"><feFuncR type="linear" slope="1.2" intercept=".2"/><feFuncG type="linear" slope="1.2" intercept=".2"/><feFuncB type="linear" slope="1.2" intercept=".2"/><feFuncA type="table" tableValues="1 1"/></feComponentTransfer>
   </filter>
   <filter id="blur1" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f(0.12 * u)}"/></filter>
   <filter id="blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${f(0.5 * u)}"/></filter>
@@ -153,13 +206,18 @@ export function defs(u, W, H) {
     <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11" result="n"/>
     <feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .6 -.12"/>
   </filter>
-  <linearGradient id="key" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4DE" stop-opacity=".34"/><stop offset=".45" stop-color="#FFF4DE" stop-opacity=".04"/><stop offset="1" stop-color="#1B1308" stop-opacity=".16"/></linearGradient>
-  <radialGradient id="vignette" cx="50%" cy="46%" r="78%"><stop offset=".58" stop-color="#1B1308" stop-opacity="0"/><stop offset="1" stop-color="#1B1308" stop-opacity=".2"/></radialGradient>
+  <linearGradient id="key" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4DE" stop-opacity=".14"/><stop offset=".45" stop-color="#FFF4DE" stop-opacity=".03"/><stop offset="1" stop-color="#1B1308" stop-opacity=".16"/></linearGradient>
+  <radialGradient id="vignette" cx="50%" cy="50%" r="78%"><stop offset=".58" stop-color="#1B1308" stop-opacity="0"/><stop offset="1" stop-color="#1B1308" stop-opacity=".2"/></radialGradient>
 </defs>`;
 }
 
-/** The light over a finished frame: the warm key from the upper left, the corners a touch darker, and the camera's grain. */
-export const light = (x, y, w, h, { grain = 0.045, vignette = 1 } = {}) =>
+/**
+ * The varnish over a finished painting, for previews only (the site lays the same finish on in
+ * CSS, see Scene.css): the linen showing through, the warm key from the upper left, the corners
+ * darker, and a faint grain. The numbers here and in the CSS must agree.
+ */
+export const light = (x, y, w, h, { grain = 0.02, vignette = 1, linen = 0.14 } = {}) =>
+  (linen ? rect(x, y, w, h, "#808080", { filter: "url(#linen)", opacity: linen, style: "mix-blend-mode:overlay" }) : "") +
   rect(x, y, w, h, "url(#key)") + (vignette ? rect(x, y, w, h, "url(#vignette)", { opacity: vignette }) : "") +
   (grain ? rect(x, y, w, h, "#808080", { filter: "url(#grain)", opacity: grain, style: "mix-blend-mode:overlay" }) : "");
 
@@ -202,9 +260,20 @@ export function cloud(x, y, s, fill = C.stock[0]) {
   return cut(path(d, fill));
 }
 
-/** The one marigold light: a paper sun low in the sky, its glow on the layers around it. */
+/** The one marigold light: the sun, laid in with a loaded brush (a pale core, broad warm strokes, a darker rim away from the light) and its glow on everything near it. */
 export function sun(x, y, r, { halo = 1 } = {}) {
-  return g([halo ? circle(x, y, r * 2.4, "#FFE4B0", { opacity: 0.55 * halo, filter: "url(#glow)" }) : "", cut(circle(x, y, r, C.marigold))]);
+  const id = uid("sun");
+  const arc = (x0, y0, cx, cy, x1, y1, colour, w, op) => stroke(`M${f(x + x0 * r)},${f(y + y0 * r)} Q${f(x + cx * r)},${f(y + cy * r)} ${f(x + x1 * r)},${f(y + y1 * r)}`, colour, w * r, { opacity: op, filter: "url(#blur1)" });
+  return g([
+    `<radialGradient id="${id}" cx="40%" cy="38%" r="64%"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".42" stop-color="#FBD980"/><stop offset=".8" stop-color="${C.marigold}"/><stop offset="1" stop-color="#E8962E"/></radialGradient>`,
+    halo ? circle(x, y, r * 2.7, "#FFE1A3", { opacity: 0.5 * halo, filter: "url(#glow)" }) : "",
+    halo ? circle(x, y, r * 1.5, "#FFEBC0", { opacity: 0.4 * halo, filter: "url(#soft)" }) : "",
+    circle(x, y, r, `url(#${id})`, { filter: "url(#blur2)" }),
+    arc(-0.62, -0.3, -0.1, -0.62, 0.48, -0.42, "#FFF3CF", 0.17, 0.6),
+    arc(-0.66, 0.08, 0.0, -0.22, 0.62, -0.02, "#FDE4A4", 0.15, 0.45),
+    arc(-0.38, 0.5, 0.2, 0.62, 0.68, 0.3, "#E8962E", 0.13, 0.42),
+    arc(0.3, -0.72, 0.68, -0.4, 0.74, 0.1, "#F0A53E", 0.1, 0.35),
+  ]);
 }
 
 /** A winding ribbon of card: a road along a centre line, `w0` wide at its start and `w1` at its end. */
@@ -226,22 +295,29 @@ export function road(centre, w0, w1, fill, { edge, upto = 1, dash = true, wrap =
   return wrap(g([body, mark]));
 }
 
-/** A paper tree: a trunk and a layered crown of two or three cut discs, in sage greys. */
+/** A tree: a tapering trunk and a crown of overlapping masses, lit from the upper left, with its shadow on the ground. */
 export function tree(x, y, h, crown = C.green[3], trunk = C.wood[3], { wrap = cut } = {}) {
-  const w = h * 0.07, cr = h * 0.3;
-  return wrap(g([
-    rect(x - w / 2, y - h * 0.6, w, h * 0.6, trunk),
-    circle(x + cr * 0.5, y - h * 0.58, cr * 0.74, mix(crown, C.shadow, 0.14)),
-    circle(x - cr * 0.55, y - h * 0.6, cr * 0.7, mix(crown, C.shadow, 0.07)),
-    circle(x, y - h * 0.7, cr, crown),
-  ]));
+  const w = h * 0.08, cr = h * 0.3;
+  const dk = mix(crown, C.shadow, 0.26), md = mix(crown, C.shadow, 0.1), lt = mix(crown, "#FFF6E0", 0.16);
+  return g([
+    ellipse(x + h * 0.08, y + h * 0.01, h * 0.24, h * 0.032, C.shadow, { opacity: 0.2, filter: "url(#blur1)" }),
+    wrap(g([
+      path(`M${f(x - w * 0.75)},${f(y)} L${f(x - w * 0.3)},${f(y - h * 0.62)} L${f(x + w * 0.3)},${f(y - h * 0.62)} L${f(x + w * 0.8)},${f(y)} Z`, trunk),
+      path(`M${f(x + w * 0.1)},${f(y)} L${f(x + w * 0.1)},${f(y - h * 0.6)} L${f(x + w * 0.3)},${f(y - h * 0.62)} L${f(x + w * 0.8)},${f(y)} Z`, mix(trunk, C.shadow, 0.3)),
+      ellipse(x + cr * 0.5, y - h * 0.5, cr * 0.82, cr * 0.64, dk),
+      ellipse(x - cr * 0.48, y - h * 0.55, cr * 0.78, cr * 0.6, md),
+      ellipse(x + cr * 0.12, y - h * 0.73, cr * 0.9, cr * 0.7, crown),
+      ellipse(x - cr * 0.36, y - h * 0.8, cr * 0.56, cr * 0.44, lt),
+      ellipse(x + cr * 0.42, y - h * 0.62, cr * 0.46, cr * 0.36, md),
+    ])),
+  ]);
 }
 
 /** A folded paper plane, pointing right (flip with dir = -1), its folds a shade apart. */
 export function plane(x, y, s, dir = 1, tilt = -12, fill = C.stock[0]) {
   const body = poly([[0, 0], [-2.3 * s, -0.6 * s], [-1.6 * s, 0.05 * s]], fill);
-  const wing = poly([[0, 0], [-2.3 * s, -0.6 * s], [-1.95 * s, 0.5 * s]], mix(fill, C.shadow, 0.1));
-  const keel = poly([[0, 0], [-1.6 * s, 0.05 * s], [-1.8 * s, 0.55 * s]], mix(fill, C.shadow, 0.2));
+  const wing = poly([[0, 0], [-2.3 * s, -0.6 * s], [-1.95 * s, 0.5 * s]], mix(fill, C.shadow, 0.14));
+  const keel = poly([[0, 0], [-1.6 * s, 0.05 * s], [-1.8 * s, 0.55 * s]], mix(fill, C.shadow, 0.34));
   return cut(g([keel, wing, body], { transform: `translate(${f(x)} ${f(y)}) scale(${dir} 1) rotate(${f(tilt)})` }));
 }
 
@@ -392,7 +468,7 @@ export const cup = (x, y, s, fill) => cut(g([path(`M${f(x - s * 0.5)},${f(y - s 
 export function pendant(x, y, len, s, lit = true, glow = 1.6) {
   return g([
     lit ? circle(x, y + len + s * 0.5, s * glow, "#FFE4B0", { opacity: 0.6, filter: "url(#glow)" }) : "",
-    line(x, y, x, y + len, C.brass[2], s * 0.035),
+    line(x, y - s, x, y + len, mix(C.brass[2], C.shadow, 0.4), s * 0.08),
     cut(g([path(`M${f(x - s * 0.7)},${f(y + len + s * 0.55)} C${f(x - s * 0.6)},${f(y + len - s * 0.1)} ${f(x + s * 0.6)},${f(y + len - s * 0.1)} ${f(x + s * 0.7)},${f(y + len + s * 0.55)} Z`, lit ? C.marigold : C.stock[3]), ellipse(x, y + len + s * 0.55, s * 0.7, s * 0.1, lit ? "#FFE4B0" : C.stock[2])])),
   ]);
 }
@@ -463,15 +539,16 @@ export function house(x, y, w, wall, roof, lit, doorFill) {
 
 /** A rock in the road: the obstacle, in burgundy card. */
 export function rock(x, y, w) {
-  const h = w * 0.62;
-  const P = (list) => list.map(([a, b]) => [x + a * w, y - b * h]);
-  const dark = "#5E1730", mid = "#6C1B37";
-  return raised(g([
-    poly(P([[-0.5, 0], [-0.46, 0.42], [-0.3, 0.78], [-0.06, 1], [0.24, 0.94], [0.44, 0.62], [0.5, 0.22], [0.46, 0]]), C.burgundy),
-    poly(P([[-0.06, 1], [0.24, 0.94], [0.44, 0.62], [0.5, 0.22], [0.46, 0], [0.12, 0], [0.04, 0.5]]), mid),
-    poly(P([[0.04, 0.5], [0.12, 0], [0.46, 0], [0.5, 0.22], [0.44, 0.62]]), dark),
-    poly(P([[-0.3, 0.78], [-0.06, 1], [0.04, 0.5], [-0.2, 0.44]]), mix(C.burgundy, "#ffffff", 0.08)),
-  ]));
+  const h = w * 0.62, X = (a) => f(x + a * w), Y = (b) => f(y - b * h);
+  const top = mix(C.burgundy, "#FFF6E0", 0.18), under = mix(C.burgundy, C.shadow, 0.44);
+  return g([
+    ellipse(x + w * 0.1, y + h * 0.02, w * 0.58, h * 0.1, C.shadow, { opacity: 0.26, filter: "url(#blur2)" }),
+    raised(g([
+      path(`M${X(-0.5)},${Y(0)} C${X(-0.54)},${Y(0.45)} ${X(-0.32)},${Y(1.02)} ${X(0.02)},${Y(1)} C${X(0.3)},${Y(0.98)} ${X(0.52)},${Y(0.62)} ${X(0.48)},${Y(0.22)} C${X(0.47)},${Y(0.05)} ${X(0.3)},${Y(0)} ${X(0)},${Y(0)} Z`, C.burgundy),
+      path(`M${X(-0.44)},${Y(0.5)} C${X(-0.32)},${Y(0.95)} ${X(0.04)},${Y(1.01)} ${X(0.2)},${Y(0.88)} C${X(0.08)},${Y(0.74)} ${X(-0.2)},${Y(0.58)} ${X(-0.44)},${Y(0.5)} Z`, top),
+      path(`M${X(-0.48)},${Y(0.12)} C${X(-0.2)},${Y(0.2)} ${X(0.26)},${Y(0.24)} ${X(0.48)},${Y(0.22)} C${X(0.47)},${Y(0.05)} ${X(0.3)},${Y(0)} ${X(0)},${Y(0)} L${X(-0.5)},${Y(0)} Z`, under),
+    ])),
+  ]);
 }
 
 /** A paper flag on a thin pole. */
@@ -481,13 +558,19 @@ export function flag(x, y, h, fill) {
 
 /** An open envelope, flap up. */
 export function envelope(x, y, w, body = C.stock[1], inner = C.stock[3], flap = C.stock[0]) {
-  const h = w * 0.62;
-  return raised(g([
-    poly([[x, y - h], [x + w / 2, y - h - h * 0.62], [x + w, y - h]], inner),
-    rect(x, y - h, w, h, inner),
-    poly([[x, y - h], [x + w / 2, y - h * 0.42], [x + w, y - h], [x + w, y], [x, y]], body),
-    poly([[x, y], [x + w * 0.5, y - h * 0.5], [x + w, y]], flap),
-  ]));
+  const h = w * 0.62, paper = mix(body, "#E9C98A", 0.1), fold = mix(flap, C.shadow, 0.05);
+  return g([
+    ellipse(x + w * 0.56, y + h * 0.03, w * 0.6, h * 0.09, C.shadow, { opacity: 0.2, filter: "url(#blur2)" }),
+    raised(g([
+      poly([[x, y - h], [x + w / 2, y - h - h * 0.62], [x + w, y - h]], mix(inner, C.shadow, 0.05)),
+      rect(x, y - h, w, h, inner),
+      rect(x, y - h, w, h * 0.07, mix(inner, C.shadow, 0.3), { opacity: 0.5 }),
+      poly([[x, y - h], [x + w / 2, y - h * 0.42], [x + w, y - h], [x + w, y], [x, y]], paper),
+      stroke(`M${f(x)},${f(y - h)} L${f(x + w / 2)},${f(y - h * 0.42)} L${f(x + w)},${f(y - h)}`, mix(paper, C.shadow, 0.3), w * 0.012, { opacity: 0.5 }),
+      poly([[x, y], [x + w * 0.5, y - h * 0.5], [x + w, y]], fold),
+      stroke(`M${f(x)},${f(y)} L${f(x + w * 0.5)},${f(y - h * 0.5)} L${f(x + w)},${f(y)}`, mix(fold, C.shadow, 0.35), w * 0.01, { opacity: 0.45 }),
+    ])),
+  ]);
 }
 
 /** A thin paper ribbon along a curve, twisting as it goes (its back a shade darker). */
@@ -572,13 +655,20 @@ export function waterTower(x, y, h, tank, legs) {
 
 /** A civic building: a plain classical block with a colonnade and a pediment, in bone card. */
 export function civic(x, y, w, { wall = C.stock[1], shade: shadeFill = C.stock[3], columns = 6, lit = false, wrap = cut } = {}) {
-  const h = w * 0.42, top = y - h, cw = w * 0.03, gap = (w * 0.76) / (columns - 1);
-  const bits = [rect(x - w / 2, top, w, h, wall), rect(x - w / 2, y - h * 0.08, w, h * 0.08, shadeFill)];
-  bits.push(rect(x - w * 0.44, top + h * 0.1, w * 0.88, h * 0.82, shadeFill));
-  for (let i = 0; i < columns; i++) bits.push(rect(x - w * 0.38 + i * gap - cw / 2, top + h * 0.12, cw, h * 0.8, wall));
-  bits.push(rect(x - w * 0.46, top + h * 0.04, w * 0.92, h * 0.08, wall));
+  const h = w * 0.42, top = y - h, cw = w * 0.03, gap = (w * 0.76) / (columns - 1), deep = mix(shadeFill, C.shadow, 0.36);
+  const bits = [
+    rect(x - w * 0.56, y - h * 0.05, w * 1.12, h * 0.05, mix(wall, C.shadow, 0.14)),
+    rect(x - w * 0.52, y - h * 0.1, w * 1.04, h * 0.05, mix(wall, C.shadow, 0.06)),
+    rect(x - w / 2, top, w, h - h * 0.1, wall),
+    rect(x - w * 0.44, top + h * 0.12, w * 0.88, h * 0.78, deep),
+  ];
+  for (let i = 0; i < columns; i++) {
+    const cx = x - w * 0.38 + i * gap - cw / 2;
+    bits.push(rect(cx, top + h * 0.12, cw, h * 0.78, wall), rect(cx + cw * 0.62, top + h * 0.12, cw * 0.38, h * 0.78, mix(wall, C.shadow, 0.16)));
+  }
+  bits.push(rect(x - w * 0.46, top + h * 0.04, w * 0.92, h * 0.08, wall), rect(x - w * 0.46, top + h * 0.12, w * 0.92, h * 0.018, mix(wall, C.shadow, 0.32)));
   bits.push(poly([[x - w * 0.48, top + h * 0.04], [x, top - h * 0.26], [x + w * 0.48, top + h * 0.04]], wall));
-  bits.push(poly([[x - w * 0.42, top + h * 0.02], [x, top - h * 0.2], [x + w * 0.42, top + h * 0.02]], shadeFill));
+  bits.push(poly([[x - w * 0.42, top + h * 0.02], [x, top - h * 0.2], [x + w * 0.42, top + h * 0.02]], mix(shadeFill, C.shadow, 0.1)));
   if (lit) for (let i = 0; i < columns - 1; i++) bits.push(rect(x - w * 0.38 + i * gap + cw * 0.9, top + h * 0.45, gap - cw * 1.8, h * 0.18, C.marigold, { opacity: 0.75 }));
   return wrap(g(bits));
 }

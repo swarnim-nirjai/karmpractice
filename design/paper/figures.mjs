@@ -172,9 +172,10 @@ function profile(x, y, h, o, face) {
   // The near arm, cut apart so its shadow falls on the body, and whatever it holds.
   const near = arm(P.arm, true);
   const held = prop(o, near.hand, near.ang, h, y);
-  const shadow = o.shadow === false ? "" : ellipse(x + (P.seated ? 0.14 * h : 0.02 * h), y + 0.006 * h, (P.seated ? 0.2 : 0.16) * h, 0.022 * h, C.shadow, { opacity: 0.22, filter: "url(#blur2)" });
-  const figure = g([wrap(g([...back, ...front])), wrap(g([near.bits, ...held]))]);
-  return g([shadow, face === -1 ? g(figure, { transform: `translate(${f(x)} 0) scale(-1 1) translate(${f(-x)} 0)` }) : figure]);
+  const shadow = o.shadow === false ? "" : ellipse(x + (P.seated ? 0.16 * h : 0.06 * h), y + 0.008 * h, (P.seated ? 0.22 : 0.19) * h, 0.026 * h, C.shadow, { opacity: 0.3, filter: "url(#blur2)" });
+  // Mirrored first, filtered after: Chrome's lighting filters turn black inside a mirrored group.
+  const mirror = (m) => (face === -1 ? g(m, { transform: `translate(${f(x)} 0) scale(-1 1) translate(${f(-x)} 0)` }) : m);
+  return g([shadow, wrap(mirror(g([...back, ...front]))), wrap(mirror(g([near.bits, ...held])))]);
 }
 
 function facing(x, y, h, o) {
@@ -233,7 +234,7 @@ function facing(x, y, h, o) {
   if (o.dupatta && o.headCover) front.push(path(`M${f(hx - hr * 1.2)},${f(hy + hry * 0.4)} C${f(hx - hr * 1.35)},${f(hy - hry * 1.35)} ${f(hx + hr * 1.35)},${f(hy - hry * 1.35)} ${f(hx + hr * 1.2)},${f(hy + hry * 0.4)} L${f(hx + hr * 1.05)},${f(hy + hry * 0.4)} C${f(hx + hr * 1.05)},${f(hy - hry * 0.75)} ${f(hx - hr * 1.05)},${f(hy - hry * 0.75)} ${f(hx - hr * 1.05)},${f(hy + hry * 0.4)} Z`, o.dupatta));
 
   const heldR = prop(o, armR.hand, armR.ang, h, y);
-  const shadow = o.shadow === false ? "" : ellipse(x, y + 0.006 * h, 0.17 * h, 0.022 * h, C.shadow, { opacity: 0.22, filter: "url(#blur2)" });
+  const shadow = o.shadow === false ? "" : ellipse(x + 0.05 * h, y + 0.008 * h, 0.2 * h, 0.026 * h, C.shadow, { opacity: 0.3, filter: "url(#blur2)" });
   return g([shadow, wrap(g([armL.bits, ...back, ...front])), wrap(g([armR.bits, ...heldR]))]);
 }
 

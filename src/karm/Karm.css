@@ -33,7 +33,7 @@ html.stack .path .beat__title { margin: .2em 0 .35em; font-size: 1.75em; }
 .beat-end .lead { margin: 0; }
 
 /* What helps: a marigold opening panel, then the six conditions, an icon each */
-.banner { --ink: var(--midnight); --ink-2: var(--midnight); --voice: var(--midnight); background: var(--marigold); color: var(--midnight); }
+.banner { --ink: var(--midnight); --ink-2: var(--midnight); --voice: var(--midnight); background: var(--marigold) var(--grid-dark) 0 0 / var(--grid-tile) var(--grid-tile); color: var(--midnight); }
 html.stack .banner { padding-bottom: 1.875rem; }
 .offers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 @media (min-width: 560px) { .offers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

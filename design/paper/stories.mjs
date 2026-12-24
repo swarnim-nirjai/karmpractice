@@ -11,7 +11,7 @@
  * its benches grow their legs to meet the seated figures' feet at whatever scale. The light
  * is from the upper left everywhere, so each sun sits in the left of its sky.
  */
-import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, flat, T, f, mix,
+import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, flat, T, f, mix, smooth,
   sky, hills, mound, cloud, sun, road, tree, tufts, sheet, book, bookRow, sashWindow, archWindow, plant, roundTable, chair, sideChair, cup, pendant,
   seedling, rootedTree, flag, rock, field, tractor, farmhouse, waterTower, civic, house, signpost, haze } from "./kit.mjs";
 import { steam } from "./interiors.mjs";
@@ -130,6 +130,7 @@ export function storyBefore() {
     W, H,
     phone: [200, -350, 1300, 1625],
     thumb: [330, 380, 1140, 855],
+    brush: { horizon: 760 },
     parts: [{ id: "room", body: s.back.join("") }, { id: "table", body: s.furniture.join("") }],
   };
 }
@@ -167,6 +168,7 @@ export function storySlows() {
     W, H,
     phone: [200, -350, 1300, 1625],
     thumb: [290, 470, 1060, 795],
+    brush: { horizon: 560 },
     parts: [{ id: "sky", body: s.back.join("") }, { id: "fields", body: [...s.land, ...s.people, ...s.fore].join("") }],
   };
 }
@@ -229,30 +231,57 @@ export function storyFindsWay() {
     W, H,
     phone: [200, -350, 1300, 1625],
     thumb: [430, 380, 940, 705],
+    brush: { horizon: 560 },
     parts: [{ id: "sky", body: s.back.join("") }, { id: "centre", body: [...s.land, ...s.people].join("") }, { id: "flag", body: s.fore.join("") }],
   };
 }
 
 /* ------------------------------------------------------------------ the panorama: one road through the three stories */
 
+/**
+ * One painting, not three: a single sky and far ridge, then one ground the whole width of the
+ * strip (a pale band of far ground under the ridge, two lawns below it) with the Punjab fields
+ * laid into its middle, their edges wandering down the strip and the lawns lapping back over
+ * them, so the sand and the grass meet on soft, irregular lines and the horizon is one line.
+ * The road crosses all of it. On phones the strip becomes a stacked triptych (see stackedStories).
+ */
 export function storiesPanorama({ phone = false } = {}) {
   const W = 4800, H = 1200, PW = 1600;
   const back = [sky(W, H, 570, C.cool[1], "#F6E7CF"), sun(500, 200, 70)];
   back.push(...[900, 1400, 2300, 3100, 4500].map((x, i) => far(cloud(x, 120 + (i % 3) * 40, 36 + (i % 2) * 8))));
   back.push(far(hills({ W, y: 560, amp: 34, fill: C.cool[2], seed: 31, bottom: 1800, n: 20 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
-  back.push(cut(hills({ W, y: 690, amp: 22, fill: C.green[1], seed: 9, bottom: 1800, n: 22 })), cut(hills({ W, y: 830, amp: 26, fill: C.green[2], seed: 19, bottom: 1800, n: 22 })));
+  // The ground, full width under all three panels: the far band just below the ridge, then the two lawns.
+  const lawns = () => [
+    cut(hills({ W, y: 586, amp: 10, fill: C.green[0], seed: 5, bottom: 1800, n: 24 })),
+    cut(hills({ W, y: 690, amp: 22, fill: C.green[1], seed: 9, bottom: 1800, n: 22 })),
+    cut(hills({ W, y: 830, amp: 26, fill: C.green[2], seed: 19, bottom: 1800, n: 22 })),
+  ];
+  back.push(...lawns());
 
   // Panel 1: the university, a civic block with arched windows, trees about it.
   const uni = [civic(760, 850, 900, { wall: C.stock[1], shade: C.stock[3], columns: 9 })];
   for (const x of [220, 320, 1240, 1340]) uni.push(tree(x, 852, 150, C.green[4], C.wood[3]));
-  // Panel 2: the Punjab fields; the tractor and the rock are drawn after the road, which runs through all three panels.
+  // Panel 2: the Punjab fields, clipped to the middle of the strip (their own far ridge is left out: the strip has
+  // one); the tractor and the rock are drawn after the road, which runs through all three panels.
   const pj = punjab({ W: 1800, H: 1200, sunny: false, roadOn: false, tractorAt: null });
-  const fields = g([g(pj.back.slice(2), { transform: T.move(PW - 100, 0) }), g(g([...pj.land, ...pj.fore], { transform: T.move(PW - 100, 0) }), { "clip-path": "url(#mid)" })]);
+  const fields = g(g([...pj.land, ...pj.fore], { transform: T.move(PW - 100, 0) }), { "clip-path": "url(#mid)" });
   // Panel 3: the community centre; its gathering, cut smaller for the road's width there, goes in after the road too, so the wheelchair sits on it.
   const cm = community({ W: 1800, H: 1200, sunny: false, roadOn: false, cast: 0.62 });
   const centre = g(cm.land.slice(1), { transform: T.move(2 * PW - 100, 0) });
   const gathering = g(cm.people, { transform: T.move(2 * PW - 100, 0) });
+
+  // The fields' edges wander down the strip (about x 1630 and x 3400, clear of the trees either side), and the
+  // lawns lap 20 to 60 units back over the sand along a second, more ragged line: the grounds overlap, not butt.
+  const wander = (x, seed) => { const r = rng(seed); return Array.from({ length: 12 }, (_, i) => [x + (r() - 0.5) * 100, -400 + i * 200]); };
+  const lap = (pts, seed, dir) => { const r = rng(seed); return pts.map(([x, y]) => [x + dir * (20 + r() * 40), y]); };
+  const sandL = wander(PW + 30, 61), sandR = wander(2 * PW + 200, 62), lawnL = lap(sandL, 63, 1), lawnR = lap(sandR, 64, -1);
+  const down = (pts) => smooth(pts), up = (pts) => smooth([...pts].reverse()).replace(/^M/, "L");
+  const clips = [
+    `<clipPath id="mid"><path d="${down(sandL)}${up(sandR)}Z"/></clipPath>`,
+    `<clipPath id="lawnL"><path d="M-600,-400 L-600,1800 ${up(lawnL)}Z"/></clipPath>`,
+    `<clipPath id="lawnR"><path d="M${W + 600},-400 L${W + 600},1800 ${up(lawnR)}Z"/></clipPath>`,
+  ];
 
   // The team setting out from the university, the largest figures on the strip since the road is widest there: the
   // senior has turned back to say something to the lead and the junior, the analyst walks on ahead. The farmers and
@@ -264,22 +293,49 @@ export function storiesPanorama({ phone = false } = {}) {
     ...farmers(2275, 964, 0.55),
   ];
   const ground = [
-    `<clipPath id="mid"><path d="M${PW + 40},-400 C${PW - 60},600 ${PW + 120},900 ${PW + 20},1800 L${2 * PW - 20},1800 C${2 * PW + 80},900 ${2 * PW - 80},600 ${2 * PW + 30},-400 Z"/></clipPath>`,
-    uni.join(""), centre, fields,
+    ...clips,
+    fields, g(lawns(), { "clip-path": "url(#lawnL)" }), g(lawns(), { "clip-path": "url(#lawnR)" }),
+    uni.join(""), centre,
     road([[760, 850], [1100, 960], [1700, 1010], [2100, 1010], [2500, 930], [2900, 900], [3300, 960], [3700, 1000], [4150, 960], [4500, 820], [4700, 640]], 120, 40, C.stock[1], { edge: C.stock[4] }),
     tractor(2140, 1040, 1.05, C.cool[4], C.cool[2]),
     rock(2505, 936, 190),
     ...people, gathering,
-    // The flag on the grass below the road's rise, clear of the gathering.
-    flag(4440, 1090, 200, C.sage),
-    tufts([[200, 1100, 26], [980, 1120, 24], [3500, 1130, 24], [4650, 1100, 26]], C.green[5]),
   ];
+  // At the foot of the strip, below what the phone's rows show: the flag on the grass below the road's rise, clear
+  // of the gathering, and the tufts.
+  const foot = [flag(4440, 1090, 200, C.sage), tufts([[200, 1100, 26], [980, 1120, 24], [3500, 1130, 24], [4650, 1100, 26]], C.green[5])];
+  const skyBody = back.join(""), landBody = ground.join("");
+  if (phone) return stackedStories(skyBody + landBody);
   return {
     W, H,
-    // The phone crop ends at the Punjab panel's edge rather than on the divider beyond it.
-    phone: [1660, -100, 1440, 1200],
-    parts: [{ id: "sky", body: back.join("") }, { id: "land", body: ground.join("") }],
+    brush: { horizon: 560 },
+    parts: [{ id: "sky", body: skyBody }, { id: "land", body: landBody + foot.join("") }],
   };
+}
+
+/**
+ * The panorama for phones: a stacked triptych, 1440 by 1200, three rows on ivory with 24-unit
+ * gutters, each row the same strip markup moved, scaled and clipped to show one story whole (the
+ * team leaving the university under its pediment; the tractor, the farmers, the rock, the
+ * officials and the water tower; the community centre with its gathering), with figures whole and
+ * about a third of each row sky. The rows' heights differ a little, as the stories' subjects do.
+ */
+function stackedStories(strip) {
+  const W = 1440, H = 1200, gap = 20;
+  // Each row: the strip's x from x0, its y from y0 to y1, and the row's height; the scale follows. The rows are
+  // as tall as their stories need (the pediment to the team's feet, the tower's top to the tractor's wheels, the
+  // centre's roof to the wheelchair) and start past the building, the analyst and the officials before them.
+  const rows = [[-364, 366, 960, 356], [1222, 354, 1050, 424], [2710, 276, 925, 380]];
+  const parts = [{ id: "paper", body: rect(0, 0, W, H, C.ivory) }];
+  let top = 0;
+  rows.forEach(([x0, y0, y1, h], i) => {
+    const s = h / (y1 - y0), id = `rowclip${i + 1}`;
+    parts.push({ id: `row${i + 1}`, body: `<clipPath id="${id}"><rect x="0" y="${f(top)}" width="${W}" height="${f(h)}"/></clipPath>` +
+      g(g(strip, { transform: `translate(${f(-x0 * s)} ${f(top - y0 * s)}) scale(${s.toFixed(4)})` }), { "clip-path": `url(#${id})` }) });
+    top += h + gap;
+  });
+  const [, y0, y1, h] = rows[0];
+  return { W, H, phone: [0, 0, W, H], brush: { horizon: f((560 - y0) * (h / (y1 - y0))) }, parts };
 }
 
 /* ------------------------------------------------------------------ Home: crop burning, an illustrative example */
@@ -297,6 +353,17 @@ function lockedGate(x, y, w, h) {
   return g([cut(g(bits)), raised(g(lock))]);
 }
 
+/** A low wall in the gate's stock, capped, its courses and staggered joints marked faintly: from x0 to x1, its top at y, 50 tall. */
+function boundaryWall(x0, x1, y) {
+  const r = rng(Math.round(x0 + x1)), mark = mix(C.stock[2], C.shadow, 0.14), bits = [rect(x0, y + 8, x1 - x0, 42, C.stock[2]), rect(x0, y, x1 - x0, 10, C.stock[3])];
+  for (let row = 0; row < 3; row++) {
+    const cy = y + 21 + row * 12;
+    if (row < 2) bits.push(line(x0, cy, x1, cy, mark, 1.2, { opacity: 0.45 }));
+    for (let x = x0 + (row % 2) * 36 + r() * 24; x < x1; x += 72) bits.push(line(x, cy - 10, x, cy - 1, mark, 1.5, { opacity: 0.5 }));
+  }
+  return cut(g(bits));
+}
+
 export function cropBurning({ phone = false } = {}) {
   const W = 2000, H = 1200;
   const back = [sky(W, H, 600, C.cool[1], "#F6E7CF"), sun(480, 250, 66)];
@@ -304,18 +371,21 @@ export function cropBurning({ phone = false } = {}) {
   back.push(far(hills({ W, y: 600, amp: 26, fill: C.cool[2], seed: 8, bottom: 1600, n: 9 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
   const sides = [];
-  // Left: stubble fields in warm card strips, the tractor at rest.
-  sides.push(field(-200, 1040, 640, 1600, C.warm[1], { seed: 2, tick: C.warm[3], gap: 28 }));
-  sides.push(field(-200, 1040, 730, 1600, C.warm[2], { seed: 3, tick: C.warm[4], gap: 24 }));
-  sides.push(field(-200, 1040, 850, 1600, C.warm[1], { seed: 4, tick: C.warm[3], gap: 30 }));
-  sides.push(field(-200, 1040, 1000, 1600, C.warm[2], { seed: 9, tick: C.warm[4], gap: 26 }));
+  // Left: stubble fields in warm card strips, the tractor at rest. The ground runs on to 1750, under the phone crop's foot.
+  sides.push(field(-200, 1040, 640, 1750, C.warm[1], { seed: 2, tick: C.warm[3], gap: 28 }));
+  sides.push(field(-200, 1040, 730, 1750, C.warm[2], { seed: 3, tick: C.warm[4], gap: 24 }));
+  sides.push(field(-200, 1040, 850, 1750, C.warm[1], { seed: 4, tick: C.warm[3], gap: 30 }));
+  sides.push(field(-200, 1040, 1000, 1750, C.warm[2], { seed: 9, tick: C.warm[4], gap: 26 }));
   sides.push(farmhouse(phone ? 430 : 300, 720, 220, C.stock[1], C.warm[3]), tree(phone ? 600 : 470, 724, 110, C.green[3], C.wood[3]));
   // Right: a lawn in front of the government building (a little to the left on phones, to stay in the crop).
-  sides.push(field(1000, 2200, 650, 1600, C.green[1], { seed: 5 }), field(1020, 2200, 800, 1600, C.green[2], { seed: 6 }));
+  sides.push(field(1000, 2200, 650, 1750, C.green[1], { seed: 5 }), field(1020, 2200, 800, 1750, C.green[2], { seed: 6 }));
   for (const x of [1180, 1860]) sides.push(tree(x, 760, 150, C.green[4], C.wood[3]));
   // The gap between them: a stream running down from the gate.
-  sides.push(cut(path("M985,690 C960,800 1040,900 990,1000 C950,1090 1010,1160 980,1400 L1090,1400 C1110,1160 1050,1090 1090,1000 C1130,900 1040,800 1015,690 Z", mix(C.cool[1], "#C9DDEE", 0.7))));
+  sides.push(cut(path("M985,690 C960,800 1040,900 990,1000 C950,1090 1010,1160 980,1760 L1090,1760 C1110,1160 1050,1090 1090,1000 C1130,900 1040,800 1015,690 Z", mix(C.cool[1], "#C9DDEE", 0.7))));
   sides.push(civic(phone ? 1470 : 1500, 760, phone ? 480 : 520, { wall: C.stock[1], shade: C.stock[3], columns: 6 }));
+  // A low wall runs from each gate pillar out past the frame's edges, behind the people and in front of the far
+  // ground, so the gate is the one way through the boundary between the farmers' side and the officials'.
+  sides.push(boundaryWall(-200, 890, 740), boundaryWall(1110, 2200, 740));
   sides.push(lockedGate(1000, 790, 190, 300));
   const tx = phone ? 470 : 360;
   sides.push(tractor(tx, 960, 1.5, C.cool[4], C.cool[2]));
@@ -336,7 +406,8 @@ export function cropBurning({ phone = false } = {}) {
   bridge.push(person(phone ? 770 : 830, phone ? 1140 : 1134, 215, { face: 1, pose: "talk", ...BUILDERS.a }), person(1220, 1150, 220, { face: -1, pose: "hold", ...BUILDERS.b }));
   return {
     W, H,
-    phone: [300, -330, 1440, 1800],
+    phone: [300, -150, 1440, 1800],
+    brush: { horizon: 600 },
     parts: [{ id: "sky", body: back.join("") }, { id: "sides", body: sides.join("") }, { id: "bridge", body: bridge.join("") }],
   };
 }

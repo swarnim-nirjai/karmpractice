@@ -12,7 +12,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { cpus } from "node:os";
 import { launch } from "./chrome.mjs";
-import { defs, light } from "./kit.mjs";
+import { defs, light, brush, f } from "./kit.mjs";
 import { OUTPUTS } from "./outputs.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -20,16 +20,24 @@ export const OUT = join(here, "..", "..", "public", "media");
 export const PREVIEW = join(here, "preview");
 
 /** The SVG for a view of a scene: all its parts, or only some (a cut-out layer). */
-export function compose(scene, { box, w, h, only, transparent = false }) {
+export function compose(scene, { box, w, h, only, transparent = false, grade = false }) {
   const [x, y, bw, bh] = box;
   const parts = scene.parts.filter((p) => !only || only.includes(p.id));
   const u = Math.min(scene.W, scene.H) / 100;
   const body = parts.map((p) => `<g id="${p.id}"${p.transform ? ` transform="${p.transform}"` : ""}${p.filter ? ` filter="${p.filter}"` : ""}>${p.body}</g>`).join("\n");
-  const grade = transparent || scene.noLight ? "" : light(x - bw, y - bh, 3 * bw, 3 * bh, scene.light);
+  // The whole frame is painted in one pass (soft, wavering edges; deeper colour), textures excepted.
+  const painted = scene.noOil ? body : `<g filter="url(#oil)">\n${body}\n</g>`;
+  // Then the brush field goes over it: on a cut-out layer only where the layer has paint.
+  const field = scene.noBrush ? "" : `<g filter="url(#relief)" style="mix-blend-mode:overlay" opacity="${(scene.brush?.opacity ?? 0.6).toFixed(2)}"${transparent ? ' mask="url(#brushMask)"' : ""}>${brush(x, y, bw, bh, u, scene.brush)}</g>`;
+  const mask = scene.noBrush || !transparent ? "" : `<mask id="brushMask" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="${f(x)}" y="${f(y)}" width="${f(bw)}" height="${f(bh)}">${body}</mask>`;
+  // The varnish is only baked into previews; the page lays it on in CSS (Scene.css).
+  const finish = grade && !transparent && !scene.noLight ? light(x, y, bw, bh, scene.light) : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${bw} ${bh}" preserveAspectRatio="xMidYMid slice">
 ${defs(u, scene.W, scene.H)}
-${body}
-${grade}
+${mask}
+${painted}
+${field}
+${finish}
 </svg>`;
 }
 
@@ -54,7 +62,7 @@ export async function renderAll(list, each, { workers = Math.max(1, Math.min(4, 
         const o = list[i], scene = o.scene();
         if (preview) {
           const scale = Math.min(1, 1400 / o.w), w = Math.round(o.w * scale), h = Math.round(o.h * scale);
-          const bytes = await draw(chrome, compose(scene, o).replace(`width="${o.w}" height="${o.h}"`, `width="${w}" height="${h}"`), w, h, { format: "png", transparent: o.transparent });
+          const bytes = await draw(chrome, compose(scene, { ...o, grade: true }).replace(`width="${o.w}" height="${o.h}"`, `width="${w}" height="${h}"`), w, h, { format: "png", transparent: o.transparent });
           each(o, bytes, { w, h });
           continue;
         }

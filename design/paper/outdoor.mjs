@@ -67,18 +67,19 @@ export function hero({ phone = false, t } = {}) {
   near.push(road([[520, 1330], [700, 1250], [980, 1190], [820, 1090], [1040, 1010], [1260, 975], [1300, 930]], 170, 22, C.stock[1], { edge: C.stock[4] }));
   near.push(tufts([[300, 1200, 26], [1500, 1130, 20], [1960, 1180, 26], [1120, 1098, 14], [2200, 1120, 18]], C.green[5]));
   for (const x of [1560, 1650]) near.push(tree(x, 1140 + (r() - 0.5) * 20, 190 + r() * 40, C.green[5], C.wood[4]));
-  // The journey's people, far to near, each as tall as the road is wide where they stand, the
-  // senior at the road's foot (137 wide there) a head taller again so the near layer reads as near. In the film the
+  // The journey's people, far to near, their feet on the road and each cut about 1.3 times as
+  // tall as the road is wide where they stand, so the group carries the picture; the senior at
+  // the road's foot a head taller again so the near layer reads as near. In the film the
   // walkers stride on the spot (seven or eight strides a loop) and sway a hand's width along the
   // road, back where they began as the loop closes; the pair keep step with each other.
   const stride = (k, ph) => (moving ? (k * t + ph) % 1 : ph);
   const walker = (x, y, h, o, k, ph, [dx, dy], sw = ph * 6) => at(person(x, y, h, { pose: "walk", phase: stride(k, ph), ...o }), 0.07 * h * dx * wave(1, sw), 0.07 * h * dy * wave(1, sw));
   near.push(
-    walker(1232, 985, 46, { face: 1, wrap: far, skin: SKIN[3], turban: CLOTH.sky, beard: HAIR[1], kurta: true, top: CLOTH.sand, bottom: CLOTH.white, prop: "bag", propFill: CLOTH.ash }, 8, 0.6, [1, -0.15]),
-    person(1012, 1024, 80, { face: 1, pose: "point", ...TEAM.analyst }),
-    walker(948, 1134, 114, { face: -1, ...TEAM.junior, prop: "papers" }, 7, 0.45, [-0.91, -0.41], 2),
-    walker(900, 1150, 120, { face: -1, ...TEAM.lead, prop: "folder", propFill: CLOTH.stone }, 7, 0.3, [-0.91, -0.41], 2),
-    walker(805, 1236, 160, { face: 1, ...TEAM.senior, prop: "bag", propFill: CLOTH.clay }, 7, 0.2, [1, -0.17]),
+    walker(1232, 985, 60, { face: 1, wrap: far, skin: SKIN[3], turban: CLOTH.sky, beard: HAIR[1], kurta: true, top: CLOTH.sand, bottom: CLOTH.white, prop: "bag", propFill: CLOTH.ash }, 8, 0.6, [1, -0.15]),
+    person(1012, 1024, 104, { face: 1, pose: "point", ...TEAM.analyst }),
+    walker(948, 1134, 148, { face: -1, ...TEAM.junior, prop: "papers" }, 7, 0.45, [-0.91, -0.41], 2),
+    walker(900, 1150, 156, { face: -1, ...TEAM.lead, prop: "folder", propFill: CLOTH.stone }, 7, 0.3, [-0.91, -0.41], 2),
+    walker(805, 1236, 208, { face: 1, ...TEAM.senior, prop: "bag", propFill: CLOTH.clay }, 7, 0.2, [1, -0.17]),
   );
 
   // The desk: the book, a few sheets and a cup at the foot of the frame; the road rises from its gutter.
@@ -96,6 +97,8 @@ export function hero({ phone = false, t } = {}) {
     W, H,
     phone: [550, -383, 1300, 1733],
     light: { grain: 0.04, vignette: 0.9 },
+    // The brush: the sky meets the far ridge at 900; the headline sits in the calm sky above 472.
+    brush: { horizon: 900, calmTop: 472 },
     parts: [
       { id: "sky", body: back.join(""), transform: cam(0.25) },
       { id: "hills", body: mid.join(""), transform: cam(0.5) },
@@ -146,6 +149,7 @@ export function closingRoad({ phone = false } = {}) {
   );
   return {
     W, H,
+    brush: { horizon: 470 },
     parts: [{ id: "sky", body: back.join("") }, { id: "hills", body: land.join("") }, { id: "road", body: way.join("") }],
   };
 }
@@ -175,54 +179,70 @@ function closingRoadPhone() {
     person(486, 1004, 156, { face: -1, pose: "talk", skin: SKIN[1], hairStyle: "short", hair: HAIR[2], top: CLOTH.white, jacket: CLOTH.slate, bottom: CLOTH.navy }),
     person(398, 1046, 166, { face: 1, pose: "hold", prop: "papers", skin: SKIN[2], hairStyle: "bun", sari: CLOTH.ink, top: CLOTH.sand }),
   );
-  return { W, H, phone: [0, 0, W, H], parts: [{ id: "sky", body: back.join("") }, { id: "hills", body: land.join("") }, { id: "road", body: way.join("") }] };
+  return { W, H, phone: [0, 0, W, H], brush: { horizon: 400 }, parts: [{ id: "sky", body: back.join("") }, { id: "hills", body: land.join("") }, { id: "road", body: way.join("") }] };
 }
 
 /* ------------------------------------------------------------------ Chat: a plane leaving an envelope */
 
+/**
+ * The horizon sits at 55% of the height: a cool far ridge just above the ground, two slopes of
+ * sage below it, the open envelope at the foot of the frame and the plane climbing out of the top
+ * right, a short ribbon of card trailing behind it. The phone crop (6:5) keeps the envelope,
+ * with air to its left, and the plane both in frame.
+ */
 export function chatPlane() {
   const W = 1600, H = 900;
-  const back = [sky(W, H, 640, C.cool[1], "#F3E6D0")];
-  back.push(sun(300, 180, 50));
-  back.push(far(cloud(640, 230, 50)), far(cloud(1120, 150, 60)), far(cloud(1430, 320, 36)));
-  back.push(far(hills({ W, y: 660, amp: 26, fill: C.cool[2], seed: 3, bottom: 1400, n: 6 })));
+  const back = [sky(W, H, 480, C.cool[1], "#F3E6D0")];
+  back.push(sun(300, 170, 50));
+  back.push(far(cloud(640, 220, 50)), far(cloud(1120, 140, 60)), far(cloud(1440, 300, 36)));
+  back.push(far(hills({ W, y: 500, amp: 26, fill: C.cool[2], seed: 3, bottom: 1400, n: 6 })));
+  back.push(far(hills({ W, y: 548, amp: 18, fill: mix(C.cool[2], C.green[1], 0.5), seed: 11, bottom: 1400, n: 6 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F3E6D0", 0.2));
-  back.push(cut(hills({ W, y: 730, amp: 22, fill: C.green[1], seed: 8, bottom: 1400, n: 6 })));
-  back.push(cut(hills({ W, y: 810, amp: 18, fill: C.green[2], seed: 15, bottom: 1400, n: 5 })));
-  back.push(tufts([[760, 830, 16], [1020, 836, 14], [1320, 826, 18], [1520, 834, 14]], C.green[4]));
+  back.push(cut(hills({ W, y: 610, amp: 24, fill: C.green[1], seed: 8, bottom: 1400, n: 6 })));
+  back.push(cut(hills({ W, y: 720, amp: 24, fill: C.green[2], seed: 15, bottom: 1400, n: 5 })));
+  back.push(cut(hills({ W, y: 830, amp: 18, fill: C.green[3], seed: 21, bottom: 1400, n: 5 })));
+  back.push(tufts([[700, 760, 16], [1020, 846, 16], [1320, 836, 18], [1540, 758, 14], [900, 652, 12]], C.green[5]));
   back.push(envelope(170, 860, 400));
+  // The ribbon trails the plane for about half the way back to the envelope, a little wider than it was.
   const flight = [
-    ribbon([[400, 600], [520, 520], [660, 560], [800, 470], [930, 410], [1050, 380], [1150, 318]], 20, C.stock[0], C.stock[3]),
+    ribbon([[790, 486], [900, 424], [1010, 398], [1150, 318]], 28, C.stock[0], C.stock[3]),
     plane(1240, 282, 84, 1, -20),
   ];
   return {
     W, H,
-    phone: [120, -100, 1200, 1000],
+    phone: [100, -50, 1200, 1000],
+    brush: { horizon: 500 },
     parts: [{ id: "sky", body: back.join("") }, { id: "flight", body: flight.join("") }],
   };
 }
 
 /* ------------------------------------------------------------------ 404: a signpost pointing nowhere */
 
+/**
+ * The horizon at 55% of the height; the near hill, the signpost on it and the tufts about 1.3
+ * times the size they were, so the subject fills the frame, with the paper plane above.
+ */
 export function signpostScene() {
   const W = 1600, H = 1000;
-  const back = [sky(W, H, 640, C.cool[1], "#F3E6D0")];
-  back.push(sun(800, 190, 48));
-  back.push(far(cloud(320, 260, 52)), far(cloud(1260, 210, 60)));
-  back.push(far(hills({ W, y: 650, amp: 30, fill: C.cool[2], seed: 5, bottom: 1600, n: 6 })));
+  const back = [sky(W, H, 530, C.cool[1], "#F3E6D0")];
+  back.push(sun(800, 170, 48));
+  back.push(far(cloud(320, 240, 52)), far(cloud(1260, 190, 60)));
+  back.push(far(hills({ W, y: 550, amp: 30, fill: C.cool[2], seed: 5, bottom: 1600, n: 6 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F3E6D0", 0.2));
-  back.push(cut(hills({ W, y: 715, amp: 24, fill: C.green[1], seed: 2, bottom: 1600, n: 6 })));
-  back.push(road([[1280, 1000], [1180, 820], [1330, 760], [1240, 722]], 60, 12, C.stock[1]));
-  const hill = [cut(mound(800, 1010, 1400, 290, C.green[2])), cut(mound(800, 1010, 1100, 230, C.green[3]))];
-  hill.push(cut(hills({ W, y: 930, amp: 24, fill: C.green[4], seed: 21, bottom: 1600, n: 6 })));
-  hill.push(tufts([[560, 800, 18], [1040, 796, 20], [260, 940, 24], [1360, 936, 24]], C.green[5]));
-  const post = [signpost(800, 790, 360, C.wood, [
+  back.push(cut(hills({ W, y: 620, amp: 24, fill: C.green[1], seed: 2, bottom: 1600, n: 6 })));
+  // A road comes out from behind the hill on the right and winds up to the ridge, outside the phone's crop.
+  back.push(road([[1500, 1000], [1400, 860], [1480, 770], [1400, 690], [1440, 636]], 80, 12, C.stock[1]));
+  const hill = [cut(mound(800, 1010, 1820, 377, C.green[2])), cut(mound(800, 1010, 1430, 300, C.green[3]))];
+  hill.push(cut(hills({ W, y: 930, amp: 31, fill: C.green[4], seed: 21, bottom: 1600, n: 6 })));
+  hill.push(tufts([[500, 790, 23], [1090, 784, 26], [230, 940, 31], [1380, 934, 31]], C.green[5]));
+  const post = [signpost(800, 724, 468, C.wood, [
     [1, 0.94, 0.3, -7, C.wood[0]], [-1, 0.8, 0.28, 5, C.wood[1]], [1, 0.65, 0.25, 9, C.wood[1]], [-1, 0.5, 0.3, -5, C.wood[0]], [1, 0.36, 0.22, -3, C.wood[0]],
   ])];
-  post.push(plane(990, 322, 30, -1, 16));
+  post.push(plane(1080, 200, 36, -1, 16));
   return {
     W, H,
-    phone: [300, -111, 1000, 1111],
+    phone: [300, -60, 1000, 1111],
+    brush: { horizon: 550 },
     parts: [{ id: "sky", body: back.join("") }, { id: "hill", body: hill.join("") }, { id: "signpost", body: post.join("") }],
   };
 }

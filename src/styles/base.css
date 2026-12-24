@@ -1,7 +1,9 @@
 /* Reset, text styles and buttons. Sizes inside the pages are in em, so a whole block can be scaled to fit the screen. */
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); }
+html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); }
+/* The page is ivory with a dotted grid over it; the bands and chapters that are not dark let it show through. */
+html { background: var(--paper) var(--grid-ink) 0 0 / var(--grid-tile) var(--grid-tile); }
 body { font: 400 1rem/1.6 var(--text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 p { margin: 0 0 1em; }
 h1, h2, h3 { margin: 0; }

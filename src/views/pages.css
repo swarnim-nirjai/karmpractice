@@ -59,8 +59,7 @@ html.stack .page .hero__over .display { max-width: 15em; margin: 0 auto; font-si
 
 /* Stories: the panorama of all three, then each story beside its scene */
 .hero--stories .prose { max-width: 44em; }
-.panorama { margin: clamp(2.25rem, 4.5vw, 3.5rem) calc(-1 * var(--side)) 0; }
-.panorama .scene__paper { border-radius: 0; box-shadow: none; }
+.panorama { max-width: 70rem; margin: clamp(2.25rem, 4.5vw, 3.5rem) auto 0; }
 .hero--stories .hills { width: auto; margin: clamp(2.5rem, 5vw, 4rem) calc(-1 * var(--side)) calc(-1 * clamp(3.5rem, 8vw, 6.5rem)); }
 .thumbs--nav { margin-top: 1.75rem; }
 .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.75rem, 5vw, 4.5rem); align-items: center; }
@@ -71,10 +70,9 @@ html.stack .page .hero__over .display { max-width: 15em; margin: 0 auto; font-si
 .karm-q__q { margin: 0; font: italic 500 1.1em/1.5 var(--text); color: var(--ink); }
 .sec--night .btn--accent { color: var(--midnight); }
 
-/* About: her portrait in its paper frame */
-.framed { position: relative; width: 100%; max-width: 24rem; margin: 0 auto; aspect-ratio: 4 / 5; }
-.framed__frame { position: absolute; inset: 0; width: 100%; height: 100%; }
-.framed__photo { position: absolute; left: var(--win-x, 17%); top: var(--win-y, 16%); width: var(--win-w, 66%); height: var(--win-h, 68%); object-fit: cover; object-position: 50% 22%; mix-blend-mode: multiply; }
+/* About: her portrait, a plain mount with a soft shadow and nothing behind it */
+.portrait { width: 100%; max-width: 22rem; margin: 0 auto; }
+.portrait__photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; border-radius: 0.75rem; background: var(--card); box-shadow: 0 1.5rem 2.75rem -1.75rem rgb(20 33 61 / .42), 0 0.125rem 0.375rem -0.125rem rgb(20 33 61 / .16); }
 .why__scene { max-width: 52rem; margin: 0 0 2.6em; }
 .prose { max-width: 44em; }
 .prose--two { max-width: none; columns: 2 22em; column-gap: 3em; }
@@ -138,11 +136,10 @@ html.stack .page .legal__columns .sub { margin-bottom: .45em; font-size: 1.25em;
 @media (max-width: 700px) {
   .hero--film { padding-top: .5rem; }
   .hero__stage { min-width: 0; }
-  .hero__over { padding: 8% 6% 0; }
+  .hero__over { padding: 8% 6% 0; background: radial-gradient(80% 48% at 50% 22%, rgb(247 243 234 / .92), rgb(247 243 234 / .7) 55%, rgb(247 243 234 / 0) 85%); }
   html.stack .page .hero__over .display { font-size: 2.05em; }
   .hero__over .label { font-size: .62em; letter-spacing: .14em; }
   .hero__over .label::before, .hero__over .label::after { width: 1.2em; }
-  .panorama { margin-inline: calc(-1 * var(--side)); }
   .thumbs { grid-template-columns: 1fr; gap: .75rem; }
   .thumb { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); align-items: center; gap: 1rem; }
   .thumb span { margin: 0; }

@@ -1,7 +1,7 @@
 /**
  * The indoor scenes: the dining room with its locked door and the same room with the door open
  * (KARM), the long table with the covered dish (About), the two armchairs by the window (Home's
- * closing), the two chairs and the lamp (Practice's closing), the portrait frame, and the KARM
+ * closing), the two chairs and the lamp (Practice's closing), and the KARM
  * intro: an open book on a desk whose pages rise into a road (the film's frames, by `t`).
  * The dining room has its guests: four seated along the far side of the laid table, waiting while
  * the door is locked, and once it is open two more coming in through the doorway. The other rooms
@@ -21,15 +21,36 @@ export const glass = (x, y, s, fill = C.cool[1]) => cut(g([rect(x - s * 0.04, y 
 
 /* ------------------------------------------------------------------ the dining room and its door */
 
-/** The room's walls and floor: warm stock above a dado rail, planked wood below, a rug. */
+/**
+ * The room's walls and floor: warm stock above a dado rail, floorboards below, a rug. The boards
+ * run toward us from the back wall, nine a side, each its own quad converging on the vanishing
+ * point a little above the floor line, in two close tones that alternate, a darker seam between
+ * them and butt joints staggered down their lengths.
+ */
 function room(W, H, floorY, { wallTop = C.warm[0], wallLow = C.stock[2], rail = C.stock[0], floor = C.wood[1], plank = C.wood[2], rug } = {}) {
   const back = [rect(-W, -2 * H, 3 * W, 2 * H + floorY, wallTop)];
   back.push(rect(-W, floorY * 0.62, 3 * W, floorY * 0.38, wallLow));
   back.push(cut(rect(-W, floorY * 0.62 - 10, 3 * W, 16, rail)));
   back.push(rect(-W, floorY, 3 * W, 2 * H, floor));
-  const vx = W / 2;
-  for (let k = -16; k <= 16; k++) back.push(line(vx + k * W * 0.03, floorY, vx + k * W * 0.26, H + 400, plank, 2.5, { opacity: 0.5 }));
-  for (let i = 0; i < 8; i++) back.push(line(-W, floorY + 12 + i * i * 9, 2 * W, floorY + 12 + i * i * 9, plank, 1.5, { opacity: 0.35 }));
+  const vx = W / 2, vy = floorY - 0.3 * (H - floorY), nearY = H + 300, d = W * 0.06;
+  // Where a board edge that meets the floor line at x reaches a depth y on the screen.
+  const across = (x, y) => vx + (x - vx) * ((y - vy) / (floorY - vy));
+  // Depth 0 is the back wall, 1 the foot of the frame; the screen compresses the far end.
+  const deep = (z) => vy + (floorY - vy) / (1 - z * (1 - (floorY - vy) / (nearY - vy)));
+  const seam = mix(plank, C.shadow, 0.3), tones = [plank, mix(plank, floor, 0.5)];
+  const r = rng(Math.round(W + floorY));
+  for (let k = -9; k < 9; k++) {
+    const x0 = vx + k * d, x1 = x0 + d, tone = mix(tones[(k + 9) % 2], floor, r() * 0.2);
+    back.push(poly([[x0, floorY], [x1, floorY], [across(x1, nearY), nearY], [across(x0, nearY), nearY]], tone));
+    back.push(line(x0, floorY, across(x0, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
+    // One or two butt joints down each board, staggered against its neighbours'.
+    for (let j = 0; j < 2; j++) {
+      const z = Math.min(0.94, Math.max(0.06, (j + 0.5 + (r() - 0.5) * 0.7) / 2)), y = deep(z);
+      if (j === 1 && r() < 0.35) continue;
+      back.push(line(across(x0, y), y, across(x1, y), y, seam, 1.5, { opacity: 0.45 }));
+    }
+  }
+  back.push(line(vx + 9 * d, floorY, across(vx + 9 * d, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
   back.push(cut(rect(-W, floorY - 8, 3 * W, 14, rail)));
   if (rug) back.push(cut(poly(rug.pts, rug.fill)), flat(poly(rug.pts.map(([x, y], i) => [x + (i < 2 ? (i ? -1 : 1) : i === 2 ? -1 : 1) * 26, y + (i < 2 ? 18 : -18)]), mix(rug.fill, C.shadow, 0.08))));
   return back;
@@ -84,9 +105,14 @@ function diningRoom({ open = false, phone = false } = {}) {
   ];
   const table = [];
   const ty = 766;
+  // The cloth's shadow on the floor under its front edge, drawn out to the lower right, away from the key light.
+  table.push(poly([[478, 892], [1536, 892], [1604, 948], [552, 948]], C.shadow, { opacity: 0.2, filter: "url(#soft)" }));
+  // Three folds fall down the cloth's front drop, from the table's edge, each a shade darker than the cloth.
+  const fold = (x, lean) => stroke(`M${f(x)},${ty} C${f(x + lean * 0.3)},${f(ty + 50)} ${f(x + lean)},${f(ty + 80)} ${f(x + lean * 1.2)},${f(ty + 118)}`, mix(C.stock[0], C.shadow, 0.12), 2);
   table.push(cut(g([rect(500, 900, 26, 120, C.wood[2]), rect(1474, 900, 26, 120, C.wood[2]),
     rect(470, 740, 1060, 26, C.stock[0]),
     path(`M470,766 L1530,766 L1530,880 ${Array.from({ length: 14 }, (_, i) => `Q${f(1530 - (i + 0.5) * 75.7)},${i % 2 ? 906 : 898} ${f(1530 - (i + 1) * 75.7)},890`).join(" ")} Z`, C.stock[0]),
+    fold(640, 8), fold(1160, -6), fold(1392, 7),
     rect(930, 740, 140, 150, C.cool[2], { opacity: 0.8 })])));
   // Place settings along the far edge, each glass on the side its guest faces, by the resting
   // hand; the covered dish in the middle on the runner; a candle at each end, out past the end
@@ -102,6 +128,7 @@ function diningRoom({ open = false, phone = false } = {}) {
   return {
     W, H,
     phone: [400, -230, 1200, 1500],
+    brush: { horizon: floorY },
     parts: [{ id: "wall", body: back.join("") }, { id: "table", body: [...arriving, ...chairs, ...seated, ...table].join("") }, { id: "chair", body: fore }],
   };
 }
@@ -153,6 +180,7 @@ export function dishes() {
   return {
     W, H,
     phone: [330, -200, 1140, 1267],
+    brush: { horizon: floorY },
     parts: [{ id: "wall", body: back.join("") }, { id: "table", body: tableBits.join("") }, { id: "dish", body: dish.join("") }],
   };
 }
@@ -182,6 +210,7 @@ export function closingChairs({ phone = false } = {}) {
   return {
     W, H,
     phone: [360, -200, 1080, 1200],
+    brush: { horizon: floorY },
     parts: [{ id: "wall", body: back.join("") }, { id: "chairs", body: chairs.join("") }, { id: "table", body: table.join("") }],
   };
 }
@@ -200,26 +229,9 @@ export function letsTalk({ phone = false } = {}) {
   return {
     W, H,
     phone: [360, -200, 1080, 1200],
+    brush: { horizon: floorY },
     parts: [{ id: "wall", body: back.join("") }, { id: "chairs", body: chairs.join("") }, { id: "lamp", body: table.join("") }],
   };
-}
-
-/* ------------------------------------------------------------------ the portrait frame */
-
-/** The frame for Meenakshi's photograph: three mats of layered card; the centre is plain white, the photograph goes there. */
-export function portraitFrame() {
-  const W = 1000, H = 1250;
-  const deckle = `<filter id="deckle" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>`;
-  const torn = (x, y, w, h, fill) => g(rect(x, y, w, h, fill), { filter: "url(#deckle)" });
-  const frame = [deckle,
-    raised(torn(36, 44, 928, 1166, C.stock[2])),
-    cut(torn(92, 110, 816, 1036, C.stock[0])),
-    cut(rect(150, 176, 700, 900, C.warm[0])),
-    cut(rect(170, 200, 660, 850, "#FFFFFF")),
-    // A thin marigold line, the one accent, along the inner mat.
-    flat(rect(160, 1092, 160, 6, C.marigold)),
-  ];
-  return { W, H, noLight: true, parts: [{ id: "frame", body: frame.join("") }] };
 }
 
 /* ------------------------------------------------------------------ KARM intro: a book whose pages rise into a road */
@@ -247,7 +259,7 @@ export function introBook({ t = 1 } = {}) {
   desk.push(book(1500, 850, 240, 50, C.cool[4], C.brass[1]), book(1520, 800, 220, 48, C.green[5]), cup(1420, 900, 46, C.cool[1]));
   desk.push(tableLamp(1700, 850, 110));
   desk.push(openBook(cx, 880, 1240, C.burgundy));
-  // Pop-up hills standing on the pages, the road rising from the gutter, trees and clouds on fine wires.
+  // Pop-up hills standing on the pages, the road rising from the gutter, trees rising with them; the clouds simply float.
   const popup = [];
   [[cx - 360, 870, 520, 250, C.green[1], 0.06], [cx + 360, 870, 520, 250, C.green[1], 0.1], [cx - 220, 880, 420, 170, C.green[2], 0.16], [cx + 220, 880, 420, 170, C.green[2], 0.2]]
     .forEach(([x, y, w, h, fill, at]) => popup.push(rise(cut(mound(x, y, w, h, fill)), sp(at, at + 0.26), y)));
@@ -263,6 +275,6 @@ export function introBook({ t = 1 } = {}) {
   [[cx - 520, 760, 0.52], [cx + 540, 765, 0.56], [cx - 380, 730, 0.6], [cx + 400, 735, 0.64]]
     .forEach(([x, y, at]) => popup.push(rise(tree(x, y, 120, C.green[4], C.wood[3]), sp(at, at + 0.2), y)));
   [[cx - 300, 420, 28, 0.64], [cx + 330, 380, 30, 0.7]]
-    .forEach(([x, y, sc, at]) => popup.push(rise(g([line(x, y + 10, x, 860, C.brass[1], 2, { opacity: 0.8 }), cloud(x, y, sc)]), sp(at, at + 0.2), 860)));
-  return { W, H, light: { grain: 0.04, vignette: 0.8 }, parts: [{ id: "sky", body: back.join(""), transform: cam(0.35) }, { id: "desk", body: desk.join(""), transform: cam(1) }, { id: "popup", body: popup.join(""), transform: cam(1) }] };
+    .forEach(([x, y, sc, at]) => popup.push(rise(cloud(x, y, sc), sp(at, at + 0.2), 860)));
+  return { W, H, light: { grain: 0.04, vignette: 0.8 }, brush: { horizon: 520 }, parts: [{ id: "sky", body: back.join(""), transform: cam(0.35) }, { id: "desk", body: desk.join(""), transform: cam(1) }, { id: "popup", body: popup.join(""), transform: cam(1) }] };
 }

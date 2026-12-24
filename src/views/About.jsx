@@ -1,6 +1,5 @@
 import Scene from "../components/Scene.jsx";
 import portrait from "../assets/portrait.webp";
-import { MEDIA } from "../scenes.js";
 import { Closing, Hero, Section, StaticPage } from "./parts.jsx";
 
 const ROLES = [
@@ -10,12 +9,11 @@ const ROLES = [
   { when: "2020", where: "Canfem", text: "I ran a month-long public awareness campaign across six events, reaching more than 1,200 people." },
 ];
 
-/** Meenakshi's own portrait inside the hand-made paper frame (the portrait is never generated). */
-function FramedPortrait() {
+/** Meenakshi's own portrait, mounted plainly on the page with nothing behind it (the portrait is never generated). */
+function Portrait() {
   return (
-    <figure className="framed">
-      <img className="framed__frame" src={`${MEDIA}karm-about-portrait-frame.webp`} alt="" aria-hidden="true" width="1000" height="1250" />
-      <img className="framed__photo" src={portrait} alt="Painted portrait of Meenakshi Bharti, founder of KARM Practice, smiling, framed by a paper border" width="664" height="720" />
+    <figure className="portrait">
+      <img className="portrait__photo" src={portrait} alt="Painted portrait of Meenakshi Bharti, founder of KARM Practice, smiling" width="664" height="720" />
     </figure>
   );
 }
@@ -26,7 +24,7 @@ export default function About() {
     <StaticPage>
       <Hero eyebrow="About" title="Meet the person helping your research journey."
         sub="KARM Practice began with one stubborn question: why does good research so often go unused?"
-        art={<FramedPortrait />} />
+        art={<Portrait />} />
 
       <Section id="who" tone="card" label="Who is behind this" title="Hello, I’m Meenakshi, Founder of KARM Practice.">
         <div className="prose">
