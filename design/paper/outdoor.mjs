@@ -1,21 +1,35 @@
 /**
  * The outdoor scenes: the Home hero and its film (the road beyond the page), the closing road on
  * KARM, the Chat plane and the 404 signpost. Each takes { phone } for its taller composition and,
- * where it is filmed, `t` (0 to 1) for the moment in the film.
+ * where it is filmed, `t` (0 to 1) for the moment in the film. The hero and the closing road have
+ * people on their roads, cut as the figures kit cuts them and sized to the road's width where they
+ * stand; the Chat plane and the signpost are empty, as their pages ask for a quiet picture.
  */
 import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, wash, T, f, mix, ease,
   sky, hills, mound, cloud, sun, road, tree, plane, tufts, openBook, sheet, book, civic, house, signpost, envelope, ribbon, haze } from "./kit.mjs";
+import { person, SKIN, HAIR, CLOTH } from "./figures.mjs";
+
+/* The research team of the Stories page, setting out on the hero's road: the same four as TEAM in
+ * stories.mjs (which keeps its cast to itself), copied here so Home and Stories share one cast. */
+const TEAM = {
+  lead: { skin: SKIN[3], hairStyle: "tied", hair: HAIR[0], kurta: true, top: CLOTH.teal, bottom: CLOTH.cream, dupatta: CLOTH.sand },
+  junior: { skin: SKIN[2], hairStyle: "short", hair: HAIR[1], top: CLOTH.white, jacket: CLOTH.navy, bottom: CLOTH.slate },
+  senior: { skin: SKIN[1], hairStyle: "short", hair: HAIR[5], top: CLOTH.cream, jacket: CLOTH.moss, bottom: CLOTH.stone },
+  analyst: { skin: SKIN[4], hairStyle: "long", hair: HAIR[0], top: CLOTH.plum, bottom: CLOTH.ink },
+};
 
 /* ------------------------------------------------------------------ Home hero: the road beyond the page */
 
 /**
  * A dawn landscape of layered card. In the foreground an open book lies on the desk; a ribbon of
  * paper lifts off its pages and becomes the road, winding over the hills to a small civic
- * building on the far ridge, its windows lit. Three folded planes glide across. The upper third
- * is calm sky, where the headline sits.
+ * building on the far ridge, its windows lit. On the road, the research team setting out: the
+ * senior just off the page with his case, the lead and the junior climbing the first bend
+ * together, the analyst ahead paused to point out the building; and a traveller nearly there.
+ * Three folded planes glide across. The upper third is calm sky, where the headline sits.
  *
  * `t` (one loop of the film): the camera eases a little into the layers and back, the planes cross
- * the frame, the cloud banks drift, the morning haze breathes.
+ * the frame, the cloud banks drift, the morning haze breathes, the walkers stride.
  */
 export function hero({ phone = false, t } = {}) {
   const W = 2400, H = 1350, cx = 1200;
@@ -28,7 +42,8 @@ export function hero({ phone = false, t } = {}) {
   // Sky, the low sun and two thin banks of cloud, all far off.
   const back = [sky(W, H, 860, C.cool[1], "#F6E7CF")];
   back.push(at(sun(760, 700, 86, { halo: 1.2 }), 0, -8 * push));
-  back.push(...[[420, 470, 70, 0], [1930, 420, 86, 2]].map(([x, y, s, ph], i) => at(far(cloud(x, y, s, C.stock[0])), 22 * wave(1, ph), 0)));
+  // The clouds sit outside the phone's crop (x 550 to 1850), drift included, so no fragment of them shows at its edges.
+  back.push(...[[330, 470, 70, 0], [2110, 420, 86, 2]].map(([x, y, s, ph], i) => at(far(cloud(x, y, s, C.stock[0])), 22 * wave(1, ph), 0)));
   // The far ridge, in slate; the civic building sits on it at the road's end, with a few blocks of a town.
   back.push(far(hills({ W, y: 905, amp: 26, fill: C.cool[2], seed: 9, bottom: 2600, n: 9, lift: -40 })));
   back.push(far(g([
@@ -37,19 +52,34 @@ export function hero({ phone = false, t } = {}) {
   back.push(civic(1360, 905, 240, { wall: C.stock[1], shade: C.cool[3], columns: 7, lit: true, wrap: far }));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", moving ? 0.26 + 0.04 * wave(1, 1) : 0.26));
 
-  // The middle hills, in sage greys, with a few trees along their crests.
+  // The middle hills, in sage greys, with a few trees along their crests: each about two people
+  // tall for where it stands, against the walkers at the same depth.
   const mid = [cut(hills({ W, y: 960, amp: 34, fill: C.green[1], seed: 14, bottom: 2600, n: 10, lift: -40 }))];
   const r = rng(41);
-  for (const x of [250, 330, 2010, 2130, 2260]) mid.push(tree(x, 962 + (r() - 0.5) * 20, 54 + r() * 24, C.green[3], C.wood[3], { wrap: far }));
+  for (const x of [250, 330, 2010, 2130, 2260]) mid.push(tree(x, 962 + (r() - 0.5) * 20, 90 + r() * 30, C.green[3], C.wood[3], { wrap: far }));
   mid.push(cut(hills({ W, y: 1050, amp: 36, fill: C.green[2], seed: 23, bottom: 2600, n: 9, lift: -70 })));
-  for (const x of [560, 640, 1760, 1850]) mid.push(tree(x, 1052 + (r() - 0.5) * 24, 70 + r() * 26, C.green[4], C.wood[3]));
+  // (The trees at 480 and 1915 stand outside the phone's crop, so no crown is sliced by its edge.)
+  for (const x of [480, 640, 1760, 1915]) mid.push(tree(x, 1052 + (r() - 0.5) * 24, 130 + r() * 30, C.green[4], C.wood[3]));
   mid.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.1));
 
   // The near slopes, warmer, and the road: a ribbon of card lifting from the book and winding to the building.
   const near = [cut(hills({ W, y: 1150, amp: 40, fill: C.green[3], seed: 37, bottom: 2600, n: 9, lift: -90 }))];
   near.push(road([[520, 1330], [700, 1250], [980, 1190], [820, 1090], [1040, 1010], [1260, 975], [1300, 930]], 170, 22, C.stock[1], { edge: C.stock[4] }));
   near.push(tufts([[300, 1200, 26], [1500, 1130, 20], [1960, 1180, 26], [1120, 1098, 14], [2200, 1120, 18]], C.green[5]));
-  for (const x of [1560, 1650]) near.push(tree(x, 1140 + (r() - 0.5) * 20, 96 + r() * 30, C.green[5], C.wood[4]));
+  for (const x of [1560, 1650]) near.push(tree(x, 1140 + (r() - 0.5) * 20, 190 + r() * 40, C.green[5], C.wood[4]));
+  // The journey's people, far to near, each as tall as the road is wide where they stand, the
+  // senior at the road's foot (137 wide there) a head taller again so the near layer reads as near. In the film the
+  // walkers stride on the spot (seven or eight strides a loop) and sway a hand's width along the
+  // road, back where they began as the loop closes; the pair keep step with each other.
+  const stride = (k, ph) => (moving ? (k * t + ph) % 1 : ph);
+  const walker = (x, y, h, o, k, ph, [dx, dy], sw = ph * 6) => at(person(x, y, h, { pose: "walk", phase: stride(k, ph), ...o }), 0.07 * h * dx * wave(1, sw), 0.07 * h * dy * wave(1, sw));
+  near.push(
+    walker(1232, 985, 46, { face: 1, wrap: far, skin: SKIN[3], turban: CLOTH.sky, beard: HAIR[1], kurta: true, top: CLOTH.sand, bottom: CLOTH.white, prop: "bag", propFill: CLOTH.ash }, 8, 0.6, [1, -0.15]),
+    person(1012, 1024, 80, { face: 1, pose: "point", ...TEAM.analyst }),
+    walker(948, 1134, 114, { face: -1, ...TEAM.junior, prop: "papers" }, 7, 0.45, [-0.91, -0.41], 2),
+    walker(900, 1150, 120, { face: -1, ...TEAM.lead, prop: "folder", propFill: CLOTH.stone }, 7, 0.3, [-0.91, -0.41], 2),
+    walker(805, 1236, 160, { face: 1, ...TEAM.senior, prop: "bag", propFill: CLOTH.clay }, 7, 0.2, [1, -0.17]),
+  );
 
   // The desk: the book, a few sheets and a cup at the foot of the frame; the road rises from its gutter.
   const desk = [raised(hills({ W, y: 1250, amp: 22, fill: C.warm[2], seed: 51, bottom: 2600, n: 8, lift: -30 }))];
@@ -77,18 +107,24 @@ export function hero({ phone = false, t } = {}) {
 
 /* ------------------------------------------------------------------ KARM: the closing road */
 
-/** One road through three stages: a milestone where it begins, a signpost midway, a lit house at its end. */
+/**
+ * One road through three stages: a milestone where it begins, a signpost midway, a lit house at its
+ * end; and the people at each: a woman by the milestone reading the route off her papers while a
+ * colleague beside her talks it through, a man a step short of the signpost reading its boards,
+ * someone arriving at the house and waved in by a woman waiting at its near corner. The sun is
+ * at the upper left, where the kit's shadows say it is.
+ */
 export function closingRoad({ phone = false } = {}) {
   if (phone) return closingRoadPhone();
   const W = 2400, H = 900;
   const back = [sky(W, H, 520, C.cool[1], "#F3E6D0")];
-  back.push(sun(2020, 400, 66, { halo: 1 }));
+  back.push(sun(380, 300, 66, { halo: 1 }));
   back.push(far(cloud(500, 170, 60)), far(cloud(1500, 210, 44)));
   back.push(far(hills({ W, y: 470, amp: 30, fill: C.cool[2], seed: 4, bottom: 1800, n: 9 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F3E6D0", 0.22));
   const land = [cut(hills({ W, y: 560, amp: 28, fill: C.green[1], seed: 7, bottom: 1800, n: 9 }))];
   const r = rng(5);
-  for (const x of [120, 260, 560, 760, 1480, 1720, 2330]) land.push(tree(x, 562, 44 + r() * 20, C.green[3], C.wood[3], { wrap: far }));
+  for (const x of [120, 260, 560, 760, 1480, 1720, 2330]) land.push(tree(x, 562, 70 + r() * 26, C.green[3], C.wood[3], { wrap: far }));
   land.push(cut(hills({ W, y: 690, amp: 26, fill: C.green[2], seed: 12, bottom: 1800, n: 8 })));
   land.push(cut(hills({ W, y: 830, amp: 22, fill: C.green[3], seed: 30, bottom: 1800, n: 8 })));
   const way = [road([[-60, 960], [260, 820], [640, 760], [960, 700], [1300, 690], [1600, 640], [1830, 612], [1990, 598]], 190, 40, C.stock[1], { edge: C.stock[4] })];
@@ -98,6 +134,16 @@ export function closingRoad({ phone = false } = {}) {
   // A milestone at the start, and a few sheets of paper resting by it: the research setting out.
   way.push(cut(g([rrect(372, 760, 34, 70, 8, C.stock[2]), rect(376, 775, 26, 4, C.stock[4]), rect(376, 790, 26, 4, C.stock[4])])));
   way.push(tufts([[120, 868, 24], [640, 878, 20], [1500, 870, 22], [2300, 874, 24], [1060, 790, 14], [1760, 700, 14]], C.green[5]));
+  // The people, far to near, each as tall as the road is wide where they stand; the greeter on the
+  // ground at the house's near corner, where the road ends, clear of its wall so she stands rather
+  // than sticks to the card; the pair at the milestone turned to each other over the papers.
+  way.push(
+    person(1938, 610, 56, { face: -1, pose: "wave", skin: SKIN[1], hairStyle: "bun", top: CLOTH.sage, bottom: CLOTH.stone }),
+    person(1898, 612, 60, { face: 1, pose: "walk", phase: 0.3, skin: SKIN[2], hairStyle: "short", top: CLOTH.slate, bottom: CLOTH.navy, prop: "bag", propFill: CLOTH.clay }),
+    person(1195, 706, 118, { face: 1, pose: "stand", skin: SKIN[3], turban: CLOTH.wine, beard: HAIR[2], kurta: true, top: CLOTH.white, bottom: CLOTH.sand }),
+    person(462, 814, 178, { face: 1, pose: "hold", prop: "papers", skin: SKIN[2], hairStyle: "bun", sari: CLOTH.ink, top: CLOTH.sand }),
+    person(560, 826, 184, { face: -1, pose: "talk", skin: SKIN[1], hairStyle: "short", hair: HAIR[2], top: CLOTH.white, jacket: CLOTH.slate, bottom: CLOTH.navy }),
+  );
   return {
     W, H,
     parts: [{ id: "sky", body: back.join("") }, { id: "hills", body: land.join("") }, { id: "road", body: way.join("") }],
@@ -107,7 +153,7 @@ export function closingRoad({ phone = false } = {}) {
 function closingRoadPhone() {
   const W = 1080, H = 1100;
   const back = [sky(W, H, 430, C.cool[1], "#F3E6D0")];
-  back.push(sun(850, 300, 58));
+  back.push(sun(230, 260, 58));
   back.push(far(cloud(220, 160, 44)), far(cloud(760, 110, 34)));
   back.push(far(hills({ W, y: 400, amp: 26, fill: C.cool[2], seed: 4, bottom: 2000, n: 5 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F3E6D0", 0.22));
@@ -120,6 +166,15 @@ function closingRoadPhone() {
   way.push(signpost(600, 728, 180, C.wood, [[1, 0.92, 0.36, -4], [-1, 0.75, 0.32, 4], [1, 0.58, 0.3, 7]]));
   way.push(cut(g([rrect(300, 990, 30, 62, 7, C.stock[2]), rect(304, 1004, 22, 4, C.stock[4]), rect(304, 1018, 22, 4, C.stock[4])])));
   way.push(tufts([[90, 1000, 22], [900, 990, 20], [800, 760, 14], [260, 740, 14]], C.green[5]));
+  // The same cast; the road climbs steeply here, so the colleague stands a step up it, turned back to
+  // her, and the greeter waits on the ground left of the house, a stride ahead of the traveller.
+  way.push(
+    person(770, 490, 54, { face: -1, pose: "wave", skin: SKIN[1], hairStyle: "bun", top: CLOTH.sage, bottom: CLOTH.stone }),
+    person(716, 522, 58, { face: 1, pose: "walk", phase: 0.3, skin: SKIN[2], hairStyle: "short", top: CLOTH.slate, bottom: CLOTH.navy, prop: "bag", propFill: CLOTH.clay }),
+    person(464, 748, 112, { face: 1, pose: "stand", skin: SKIN[3], turban: CLOTH.wine, beard: HAIR[2], kurta: true, top: CLOTH.white, bottom: CLOTH.sand }),
+    person(486, 1004, 156, { face: -1, pose: "talk", skin: SKIN[1], hairStyle: "short", hair: HAIR[2], top: CLOTH.white, jacket: CLOTH.slate, bottom: CLOTH.navy }),
+    person(398, 1046, 166, { face: 1, pose: "hold", prop: "papers", skin: SKIN[2], hairStyle: "bun", sari: CLOTH.ink, top: CLOTH.sand }),
+  );
   return { W, H, phone: [0, 0, W, H], parts: [{ id: "sky", body: back.join("") }, { id: "hills", body: land.join("") }, { id: "road", body: way.join("") }] };
 }
 

@@ -3,11 +3,14 @@
  * (KARM), the long table with the covered dish (About), the two armchairs by the window (Home's
  * closing), the two chairs and the lamp (Practice's closing), the portrait frame, and the KARM
  * intro: an open book on a desk whose pages rise into a road (the film's frames, by `t`).
- * Nobody is in the rooms; the chairs, the laid table and the lit lamp say people are expected.
+ * The dining room has its guests: four seated along the far side of the laid table, waiting while
+ * the door is locked, and once it is open two more coming in through the doorway. The other rooms
+ * are empty; their chairs, the laid table and the lit lamp say people are expected.
  */
 import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, flat, wash, T, f, mix, ease, span,
   sky, hills, mound, cloud, sun, road, sampleSpline, tree, chair, sideChair, armchair, roundTable, teapot, cup, pendant, tableLamp, door, archWindow, sashWindow,
   plant, openBook, book, bookRow, sheet, plate, cloche, candle, framedPicture, seedling, haze } from "./kit.mjs";
+import { person, SKIN, HAIR, CLOTH } from "./figures.mjs";
 
 /** Steam: three soft threads rising from (x, y). */
 export const steam = (x, y, h) => g([-1, 0, 1].map((k) => stroke(`M${f(x + k * h * 0.3)},${f(y)} c${f(h * 0.2)},${f(-h * 0.3)} ${f(-h * 0.2)},${f(-h * 0.6)} ${f(k * h * 0.08)},${f(-h)}`, "#ffffff", h * 0.1, { opacity: 0.55, filter: "url(#blur2)" })));
@@ -37,40 +40,69 @@ function diningRoom({ open = false, phone = false } = {}) {
   const back = room(W, H, floorY, { rug: { pts: [[300, 1000], [1700, 1000], [1560, 760], [440, 760]], fill: C.cool[1] } });
   // Two pictures either side of the door, a console with books under the right one.
   for (const x of [470, 1530]) back.push(framedPicture(x, 330, 190, 140, x));
-  back.push(cut(g([rect(1430, 560, 200, 14, C.wood[2]), rect(1440, 574, 10, 140, C.wood[2]), rect(1610, 574, 10, 140, C.wood[2])])), bookRow(1450, 560, 110, 60, [C.cool[4], C.green[5], C.burgundy, C.warm[4]], 7));
-  back.push(plant(1595, 560, 60, C.stock[3], C.green[4]));
+  // The console and its plant step in a little on phones so the crop does not slice them.
+  const kx = phone ? -70 : 0;
+  back.push(cut(g([rect(1430 + kx, 560, 200, 14, C.wood[2]), rect(1440 + kx, 574, 10, 140, C.wood[2]), rect(1610 + kx, 574, 10, 140, C.wood[2])])), bookRow(1450 + kx, 560, 110, 60, [C.cool[4], C.green[5], C.burgundy, C.warm[4]], 7));
+  back.push(plant(1595 + kx, 560, 60, C.stock[3], C.green[4]));
   // The door at the back: burgundy and padlocked, or open on the morning with a path leading away.
   const dx = 885, dw = 230, dy = 220, dh = 500;
+  // Hills and the road are all the view: a tree in the opening stood at the arrivals' hips.
   const outside = [
     sky(2000, 1200, 560, C.cool[1], "#F6E7CF"),
     hills({ W: 700, y: 560, amp: 16, fill: C.green[1], seed: 4, bottom: 900, n: 4 }).replace("<path", `<path transform="translate(650 0)"`),
-    tree(950, 560, 60, C.green[3], C.wood[3], { wrap: far }), tree(1080, 566, 50, C.green[3], C.wood[3], { wrap: far }),
     road([[1000, 740], [1050, 650], [980, 600], [1010, 556]], 120, 14, C.stock[1], { wrap: g }),
   ];
   back.push(door(dx, dy, dw, dh, { locked: !open, frame: C.stock[0], light: "#F6E7CF", outside, lockX: 0.68, lockY: 0.5 }));
   if (open) back.push(poly([[dx + 6, floorY - 4], [dx + dw - 6, floorY - 4], [dx + dw + 300, H + 60], [dx - 300, H + 60]], "#FFF1D6", { opacity: 0.55, filter: "url(#soft)" }));
 
-  // The table, laid for six, with the chairs at the far side pushed in.
-  const chairs = [];
-  for (const x of [600, 820, 1180, 1400]) chairs.push(chair(x, 900, 330, C.wood[2], C.cool[3]));
+  // The guests already seated along the far side, the whole table turned in on the door between
+  // them: an older man in a dark jacket and the woman beside him both looking right, a woman in
+  // a sari and a bearded man in a turban at the far end both looking left, hands resting on the
+  // cloth beside their glasses. The inner pair sit clear of the door frame, far enough from the
+  // middle that no hand lands on the covered dish. Drawn after the chairs and before the table
+  // so the cloth takes their legs; the same four in the same seats in both rooms, so the
+  // cross-fade opens the door and nothing else moves. Each is [x, h, options]: the kit seats a
+  // figure's hips 0.42 h above its feet, so the feet go 0.42 h below the chair's seat (y 748).
+  const seatY = 748;
+  const guests = [
+    [600, 314, { face: 1, skin: SKIN[1], hair: HAIR[4], hairStyle: "short", top: CLOTH.white, jacket: CLOTH.ink, bottom: CLOTH.ash }],
+    [780, 300, { face: 1, skin: SKIN[2], hair: HAIR[1], hairStyle: "tied", top: CLOTH.slate, bottom: CLOTH.ink, prop: "cup", propFill: C.cool[1] }],
+    [1220, 306, { face: -1, skin: SKIN[3], hair: HAIR[0], hairStyle: "bun", sari: CLOTH.plum, top: CLOTH.sand, prop: "papers" }],
+    [1400, 322, { face: -1, skin: SKIN[3], turban: CLOTH.navy, beard: HAIR[1], kurta: true, top: CLOTH.cream, bottom: CLOTH.sand }],
+  ];
+  const chairs = guests.map(([x]) => chair(x, 900, 330, C.wood[2], C.cool[3]));
+  const seated = guests.map(([x, h, o]) => person(x, seatY + 0.42 * h, h, { pose: "sit", shadow: false, ...o }));
+  // Once the door is open, two more guests in the doorway. The room is a shallow stage (the far
+  // chairs all but touch the wall), so the eye puts the threshold at the seated guests' depth
+  // and an adult there stands 280 to 300, filling the arch the way a person fills a doorway.
+  // A man a step inside with a hand raised to the room, his dark top reading against the
+  // daylight, and behind him on the threshold a woman with a bag, turned his way; both vanish
+  // behind the big cloche from the knees down, so no feet show above the table.
+  const arriving = !open ? [] : [
+    person(958, 730, 282, { face: 1, pose: "carry", prop: "bag", propFill: CLOTH.clay, skin: SKIN[2], hair: HAIR[1], hairStyle: "long", kurta: true, top: CLOTH.rust, bottom: CLOTH.cream, dupatta: CLOTH.sand }),
+    person(1034, 762, 300, { face: 0, pose: "wave", skin: SKIN[4], hair: HAIR[0], hairStyle: "short", top: CLOTH.navy, bottom: CLOTH.stone }),
+  ];
   const table = [];
   const ty = 766;
   table.push(cut(g([rect(500, 900, 26, 120, C.wood[2]), rect(1474, 900, 26, 120, C.wood[2]),
     rect(470, 740, 1060, 26, C.stock[0]),
     path(`M470,766 L1530,766 L1530,880 ${Array.from({ length: 14 }, (_, i) => `Q${f(1530 - (i + 0.5) * 75.7)},${i % 2 ? 906 : 898} ${f(1530 - (i + 1) * 75.7)},890`).join(" ")} Z`, C.stock[0]),
     rect(930, 740, 140, 150, C.cool[2], { opacity: 0.8 })])));
-  // Place settings along the far edge, cloches down the middle, a candle at each end.
-  for (const x of [600, 820, 1180, 1400]) table.push(plate(x, ty - 12, 44), glass(x + 62, ty - 16, 44));
-  table.push(cloche(1000, ty - 10, 78), cloche(760, ty - 6, 56, C.cool[1]), cloche(1240, ty - 6, 56, C.cool[1]));
-  table.push(candle(560, ty - 8, 90, open), candle(1440, ty - 8, 90, open));
-  table.push(pendant(1000, -260, 870, 74, true, 0.95));
+  // Place settings along the far edge, each glass on the side its guest faces, by the resting
+  // hand; the covered dish in the middle on the runner; a candle at each end, out past the end
+  // guests' glasses.
+  for (const [x, , o] of guests) table.push(plate(x, ty - 12, 44), glass(x + 58 * o.face, ty - 16, 44));
+  table.push(cloche(1000, ty - 10, 78));
+  table.push(candle(510, ty - 8, 90, open), candle(1490, ty - 8, 90, open));
+  // The pendant hangs above the doorway's heads and clear of the padlock.
+  table.push(pendant(1000, -260, 560, 74, true, 0.95));
   // Two chairs close to us, seen from behind, framing the room.
   const near = phone ? [560, 1440] : [250, 1750];
   const fore = g(near.map((x) => chair(x, 1330, 560, C.wood[2], C.cool[3])), { filter: "url(#blur1)" });
   return {
     W, H,
     phone: [400, -230, 1200, 1500],
-    parts: [{ id: "wall", body: back.join("") }, { id: "table", body: [...chairs, ...table].join("") }, { id: "chair", body: fore }],
+    parts: [{ id: "wall", body: back.join("") }, { id: "table", body: [...arriving, ...chairs, ...seated, ...table].join("") }, { id: "chair", body: fore }],
   };
 }
 

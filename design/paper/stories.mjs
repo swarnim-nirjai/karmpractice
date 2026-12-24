@@ -2,15 +2,88 @@
  * The three stories (a seminar room before the journey, a Punjab road blocked by a rock, a
  * community centre at the journey's end), the panorama that joins them along one road, and
  * Home's worked example (the stubble fields, the government building and the locked gate).
+ * Each story has its cast, cut with the figure kit and kept in the same dress between the
+ * story, its thumbnail and the panorama: the research team round the seminar table, the
+ * farmers and the officials either side of the rock, the gathering at the centre. The
+ * farmers and the officials are placed by farmers() and officials(), so the same small
+ * groups (turned to each other, not lined up) appear wherever the road is drawn, scaled to
+ * the road's width where they stand; the gathering scales with community()'s `cast`, and
+ * its benches grow their legs to meet the seated figures' feet at whatever scale. The light
+ * is from the upper left everywhere, so each sun sits in the left of its sky.
  */
 import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, flat, T, f, mix,
   sky, hills, mound, cloud, sun, road, tree, tufts, sheet, book, bookRow, sashWindow, archWindow, plant, roundTable, chair, sideChair, cup, pendant,
   seedling, rootedTree, flag, rock, field, tractor, farmhouse, waterTower, civic, house, signpost, haze } from "./kit.mjs";
 import { steam } from "./interiors.mjs";
+import { person, SKIN, HAIR, CLOTH } from "./figures.mjs";
+
+/* ------------------------------------------------------------------ the casts */
+
+/* The research team: the lead in a teal kurta, a junior in shirt and jacket, a grey-haired senior, an analyst with her notebook. */
+const TEAM = {
+  lead: { skin: SKIN[3], hairStyle: "tied", hair: HAIR[0], kurta: true, top: CLOTH.teal, bottom: CLOTH.cream, dupatta: CLOTH.sand },
+  junior: { skin: SKIN[2], hairStyle: "short", hair: HAIR[1], top: CLOTH.white, jacket: CLOTH.navy, bottom: CLOTH.slate },
+  senior: { skin: SKIN[1], hairStyle: "short", hair: HAIR[5], top: CLOTH.cream, jacket: CLOTH.moss, bottom: CLOTH.stone },
+  analyst: { skin: SKIN[4], hairStyle: "long", hair: HAIR[0], top: CLOTH.plum, bottom: CLOTH.ink, prop: "book", propFill: CLOTH.sand },
+};
+/* The Punjab road: a turbaned elder, a woman in a plum salwar kameez with her chunni over her head, a younger man in shirtsleeves; across the rock, a greying district official in a khaki shirt and an extension worker with her folder. */
+const FARMERS = {
+  elder: { skin: SKIN[3], turban: CLOTH.mustard, beard: HAIR[4], kurta: true, top: CLOTH.white, bottom: CLOTH.sand, shoes: CLOTH.clay },
+  woman: { skin: SKIN[3], hairStyle: "tied", hair: HAIR[0], kurta: true, top: CLOTH.plum, bottom: CLOTH.cream, dupatta: CLOTH.sand, headCover: true, shoes: CLOTH.clay },
+  young: { skin: SKIN[2], hairStyle: "short", hair: HAIR[0], top: CLOTH.slate, bottom: CLOTH.sand, sleeves: "short", shoes: CLOTH.ash },
+};
+const OFFICIALS = {
+  official: { skin: SKIN[1], hairStyle: "short", hair: HAIR[4], top: CLOTH.stone, sleeves: "short", bottom: CLOTH.ash, shoes: CLOTH.ink },
+  extension: { skin: SKIN[3], hairStyle: "bun", hair: HAIR[0], kurta: true, top: CLOTH.sage, bottom: CLOTH.cream, dupatta: CLOTH.rust, prop: "folder", propFill: CLOTH.sand },
+};
+/** The farmers as a group that talks, scaled by s about the elder's feet: the woman half a step beyond him and turned back to him, the elder on his stick, the young man a step ahead pointing at what blocks them. Far to near. */
+const farmers = (x, y, s = 1) => [
+  person(x + 68 * s, y - 18 * s, 174 * s, { face: -1, pose: "talk", ...FARMERS.woman }),
+  person(x, y, 190 * s, { face: 1, pose: "stand", prop: "stick", ...FARMERS.elder }),
+  person(x + 170 * s, y - 12 * s, 194 * s, { face: 1, pose: "point", ...FARMERS.young }),
+];
+/** The official looking back across at the farmers, the extension worker half a step behind him and turned to the viewer with her folder. */
+const officials = (x, y, s = 1) => [
+  person(x + 54 * s, y - 24 * s, 122 * s, { face: 0, pose: "hold", ...OFFICIALS.extension }),
+  person(x, y, 130 * s, { face: -1, pose: "talk", ...OFFICIALS.official }),
+];
+/* The community centre: the worker at the door, a visitor, an elder with his stick, a man reading on the bench, a mother and child, a man in a wheelchair. */
+const CENTRE = {
+  worker: { skin: SKIN[3], hairStyle: "tied", hair: HAIR[0], kurta: true, top: CLOTH.white, bottom: CLOTH.stone, dupatta: CLOTH.rust, prop: "folder", propFill: CLOTH.sand },
+  visitor: { skin: SKIN[2], hairStyle: "short", hair: HAIR[1], top: CLOTH.sky, bottom: CLOTH.ash },
+  elder: { skin: SKIN[3], hairStyle: "bald", hair: HAIR[5], beard: HAIR[5], kurta: true, top: CLOTH.cream, bottom: CLOTH.white, prop: "stick" },
+  reader: { skin: SKIN[4], hairStyle: "short", hair: HAIR[0], top: CLOTH.olive, bottom: CLOTH.navy, prop: "papers" },
+  parent: { skin: SKIN[2], hairStyle: "long", hair: HAIR[1], kurta: true, top: CLOTH.plum, bottom: CLOTH.cream, dupatta: CLOTH.sand },
+  child: { skin: SKIN[2], hairStyle: "short", hair: HAIR[0], top: CLOTH.teal, bottom: CLOTH.navy },
+  rider: { skin: SKIN[1], hairStyle: "short", hair: HAIR[3], top: CLOTH.slate, bottom: CLOTH.stone },
+};
+/* Home's university team, laying the bridge in their shirtsleeves. */
+const BUILDERS = {
+  a: { skin: SKIN[2], hairStyle: "long", hair: HAIR[1], top: CLOTH.clay, bottom: CLOTH.ink },
+  b: { skin: SKIN[4], hairStyle: "short", hair: HAIR[0], top: CLOTH.sky, sleeves: "short", bottom: CLOTH.ink },
+};
+
+/** Someone in a wheelchair, in profile: the seat and back with push handles, the figure with its feet up on the footplate, then the big wheel, the castor and the plate in front. */
+function wheelchair(x, y, h, o = {}) {
+  const face = o.face ?? 1, u = (k) => f(x + k * h), v = (k) => f(y - k * h), m = C.cool[6];
+  const flip = face === -1 ? { transform: `translate(${f(x)} 0) scale(-1 1) translate(${f(-x)} 0)` } : {};
+  const wheel = (cx, cy, r) => g([circle(cx, cy, r, C.night[2]), circle(cx, cy, r * 0.8, C.cool[1]),
+    ...[0.3, 1.35, 2.4].map((a) => line(cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78, cx - Math.cos(a) * r * 0.78, cy - Math.sin(a) * r * 0.78, m, r * 0.06)),
+    circle(cx, cy, r * 0.14, m)]);
+  const behind = g([
+    poly([[u(-0.07), v(0.44)], [u(-0.11), v(0.76)], [u(-0.16), v(0.76)], [u(-0.12), v(0.44)]], C.night[1]),
+    stroke(`M${u(-0.13)},${v(0.77)} L${u(-0.23)},${v(0.79)}`, m, 0.028 * h),
+    rect(u(-0.12), v(0.43), 0.34 * h, 0.045 * h, C.night[1]),
+    stroke(`M${u(0.2)},${v(0.42)} L${u(0.2)},${v(0.08)} L${u(0.3)},${v(0.045)}`, m, 0.024 * h),
+  ], flip);
+  const front = g([wheel(u(-0.02), v(0.18), 0.18 * h), wheel(u(0.2), v(0.05), 0.05 * h), rect(u(0.26), v(0.045), 0.16 * h, 0.016 * h, m, { rx: 0.004 * h })], flip);
+  const shadow = ellipse(x + face * 0.1 * h, y + 0.006 * h, 0.3 * h, 0.022 * h, C.shadow, { opacity: 0.22, filter: "url(#blur2)" });
+  return g([shadow, cut(behind), person(x, y - 0.035 * h, h, { ...o, pose: "sit", shadow: false }), cut(front)]);
+}
 
 /* ------------------------------------------------------------------ story 1: before the journey begins */
 
-/** A bright seminar room: a round table with a seedling in a pot, notebooks and cups, chairs around it, a pinboard of sheets. */
+/** A bright seminar room: a round table with a seedling in a pot, notebooks and cups, chairs around it, a pinboard of sheets; the team at the table, their lead on her feet explaining. */
 export function seminarRoom({ W = 1800, H = 1200, cutaway = false } = {}) {
   const floorY = 760, back = [], marks = [];
   back.push(rect(-W, -2 * H, 3 * W, 2 * H + floorY, C.stock[1]));
@@ -24,20 +97,30 @@ export function seminarRoom({ W = 1800, H = 1200, cutaway = false } = {}) {
       cut(hills({ W: 300, y: 470, amp: 10, fill: C.green[2], seed: x + 2, bottom: 600, n: 4 }).replace("<path", `<path transform="translate(${x} 0)"`))], { "clip-path": `url(#sw${x})` }));
     back.push(sashWindow(x, 150, 300, 440, C.stock[0], "none"));
   }
-  back.push(cut(rect(640, 200, 520, 340, C.warm[1])), cut(rect(656, 216, 488, 308, C.stock[2])));
+  // The pinboard sits level with the windows' sills, low enough for a raised hand to reach its lower notes.
+  back.push(cut(rect(640, 250, 520, 340, C.warm[1])), cut(rect(656, 266, 488, 308, C.stock[2])));
   const r = rng(3);
-  for (let i = 0; i < 6; i++) back.push(sheet(690 + (i % 3) * 160, 250 + Math.floor(i / 3) * 140, 110, 100, (r() - 0.5) * 8, { lines: 4, wrap: raised }));
+  for (let i = 0; i < 6; i++) back.push(sheet(672 + (i % 3) * 160, 300 + Math.floor(i / 3) * 140, 110, 100, (r() - 0.5) * 8, { lines: 4, wrap: raised }));
   back.push(cut(g([rect(1660, 500, 160, 12, C.wood[2]), rect(1668, 512, 8, 248, C.wood[2]), rect(1804, 512, 8, 248, C.wood[2])])), bookRow(1676, 500, 130, 70, [C.cool[4], C.green[5], C.burgundy, C.warm[4]], 5));
   back.push(plant(1740, 756, 80, C.stock[3], C.green[4]));
-  // The table and chairs; the seedling in the middle, notebooks and cups at the places.
+  // The lead has stood up from her side chair and points at the pinboard's lower-left note, standing between the
+  // window and the junior's chair, a step deeper into the room than the table and so a little smaller than the team.
+  back.push(person(600, 782, 320, { face: 1, pose: "point", ...TEAM.lead }));
+  // The table and chairs; the seedling in the middle, notebooks and cups at the places. The junior
+  // and the senior sit in the chairs behind the table (hips on the seats, so their feet rest a
+  // little above the chairs' legs), the analyst on the side chair with her notebook, her knees at the table's edge.
+  // The side chairs are lower-seated than the dining chairs, so hers is cut at 300 for her hips to meet its cushion.
   const furniture = [];
-  for (const x of [640, 1160]) furniture.push(chair(x, 1000, 330, C.wood[2], C.green[3]));
+  for (const x of [665, 1135]) furniture.push(chair(x, 1000, 330, C.wood[2], C.green[3]));
+  furniture.push(person(665, 995, 350, { face: 0, pose: "sit", shadow: false, ...TEAM.junior }), person(1135, 990, 338, { face: 0, pose: "sit", shadow: false, ...TEAM.senior }));
   furniture.push(roundTable(900, 880, 760, C.stock[0], C.wood[3]));
   furniture.push(book(560, 862, 160, 36, C.cool[4]), book(1080, 864, 160, 36, C.green[5]), cup(760, 872, 40, C.cool[1]), cup(1040, 872, 40, C.cool[1]), steam(760, 840, 50));
   furniture.push(sheet(1120, 846, 130, 70, 14, { lines: 4 }), sheet(640, 848, 120, 70, -10, { lines: 4, fill: C.stock[1] }));
   furniture.push(seedling(900, 866, 110, C.stock[3], C.sage, C.green[5]));
-  furniture.push(sideChair(360, 1010, 330, C.wood[2], C.green[3], 1), sideChair(1440, 1010, 330, C.wood[2], C.green[3], -1));
-  furniture.push(pendant(900, -200, 520, 70, true, 1.1));
+  furniture.push(sideChair(360, 1010, 300, C.wood[2], C.green[3], 1), sideChair(1388, 1010, 300, C.wood[2], C.green[3], -1));
+  furniture.push(person(1363, 1000, 345, { face: -1, pose: "sit", shadow: false, ...TEAM.analyst }));
+  // The pendant's cord comes in from above the phone crop; its shade hangs clear of the pinboard's frame.
+  furniture.push(pendant(900, -400, 590, 70, true, 1.1));
   return { back, furniture, marks };
 }
 
@@ -46,31 +129,36 @@ export function storyBefore() {
   return {
     W, H,
     phone: [200, -350, 1300, 1625],
-    thumb: [370, 480, 1060, 795],
+    thumb: [330, 380, 1140, 855],
     parts: [{ id: "room", body: s.back.join("") }, { id: "table", body: s.furniture.join("") }],
   };
 }
 
 /* ------------------------------------------------------------------ story 2: when the journey slows down */
 
-/** Punjab in stubble season: fields of warm card, a farmhouse and a water tower, a road blocked by a burgundy rock. */
-export function punjab({ W = 1800, H = 1200, sunny = true, roadOn = true } = {}) {
+/** Punjab in stubble season: fields of warm card, a farmhouse and a water tower, a road blocked by a burgundy rock; the farmers by their tractor on this side of it, the officials on the other, looking across. `tractorAt` is [x, y, scale], or null to leave the tractor to the caller. */
+export function punjab({ W = 1800, H = 1200, sunny = true, roadOn = true, tractorAt = [430, 1030, 1.5] } = {}) {
   const back = [], land = [], fore = [];
-  if (sunny) back.push(sky(W, H, 560, C.cool[1], "#F6E7CF"), sun(1480, 230, 66));
-  back.push(far(cloud(300, 210, 40)), far(cloud(1000, 150, 34)));
+  if (sunny) back.push(sky(W, H, 560, C.cool[1], "#F6E7CF"), sun(360, 230, 66));
+  back.push(far(cloud(760, 190, 40)), far(cloud(1180, 140, 34)));
   back.push(far(hills({ W, y: 560, amp: 24, fill: C.cool[2], seed: 3, bottom: 1600, n: 8 })));
   if (sunny) back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
   land.push(field(-200, W + 200, 580, 1600, C.warm[1], { seed: 2, tick: C.warm[3], gap: 30, wrap: cut }));
-  land.push(farmhouse(1240, 650, 280, C.stock[1], C.warm[3]), waterTower(1500, 640, 260, C.cool[3], C.wood[3]));
-  for (const x of [1120, 1660, 1740]) land.push(tree(x, 652, 90, C.green[3], C.wood[3]));
+  // The farmhouse and the water tower keep inside the phone crop (x 1500), the tower's legs clear of the house's corner.
+  land.push(farmhouse(1200, 650, 280, C.stock[1], C.warm[3]), waterTower(1420, 640, 260, C.cool[3], C.wood[3]));
+  for (const x of [1075, 1660, 1740]) land.push(tree(x, 652, 90, C.green[3], C.wood[3]));
   land.push(field(-200, W + 200, 700, 1600, C.warm[2], { seed: 3, tick: C.warm[4], gap: 26, wrap: cut }));
   land.push(field(-200, W + 200, 860, 1600, C.warm[1], { seed: 4, tick: C.warm[3], gap: 32, wrap: cut }));
   if (roadOn) land.push(road([[-60, 1180], [300, 1060], [700, 980], [1000, 900], [1240, 820], [1360, 720], [1400, 660]], 240, 24, C.stock[1], { edge: C.stock[4] }));
-  land.push(tractor(420, 1030, 1.2, C.cool[4], C.cool[2]));
-  if (roadOn) land.push(rock(1040, 920, 220));
+  if (tractorAt) land.push(tractor(...tractorAt, C.cool[4], C.cool[2]));
+  if (roadOn) land.push(rock(1040, 925, 290));
   land.push(tufts([[200, 1140, 24], [1400, 1120, 22], [1700, 1040, 20], [900, 1150, 18]], C.warm[4]));
+  // The official and the extension worker on the road beyond the rock, where it has narrowed to half its width, and
+  // cut to that width; the three farmers on the road between their tractor and the rock, the young one pointing at
+  // it, their feet well up on the card so the fore strip (drawn after them) leaves their shoes and shadows showing.
+  const people = [...officials(1215, 858, 0.85), ...farmers(620, 1026)];
   fore.push(field(-200, W + 200, 1040, 1700, C.warm[2], { seed: 9, tick: C.warm[4], gap: 28, wrap: cut }));
-  return { back, land, fore };
+  return { back, land, people, fore };
 }
 
 export function storySlows() {
@@ -78,14 +166,14 @@ export function storySlows() {
   return {
     W, H,
     phone: [200, -350, 1300, 1625],
-    thumb: [420, 620, 1060, 795],
-    parts: [{ id: "sky", body: s.back.join("") }, { id: "fields", body: [...s.land, ...s.fore].join("") }],
+    thumb: [290, 470, 1060, 795],
+    parts: [{ id: "sky", body: s.back.join("") }, { id: "fields", body: [...s.land, ...s.people, ...s.fore].join("") }],
   };
 }
 
 /* ------------------------------------------------------------------ story 3: when research finds its way */
 
-/** A community centre: a modest building with a lit doorway, a notice board, benches, a rooted tree, the road going on past a flag. */
+/** A community centre: a modest building with a lit doorway, a notice board, benches, a rooted tree, the road going on past a flag; the people it serves gathered in front. */
 function communityCentre(x, y, w) {
   const h = w * 0.5;
   return cut(g([
@@ -100,7 +188,8 @@ function communityCentre(x, y, w) {
   ]));
 }
 
-export function community({ W = 1800, H = 1200, sunny = true, roadOn = true } = {}) {
+/** `cast` scales the people (the panorama shows them smaller); those on the benches keep their hips on the seats. */
+export function community({ W = 1800, H = 1200, sunny = true, roadOn = true, cast = 1 } = {}) {
   const back = [], land = [], fore = [];
   if (sunny) back.push(sky(W, H, 560, C.cool[1], "#F6E7CF"), sun(420, 230, 66));
   back.push(far(cloud(760, 170, 40)), far(cloud(1430, 210, 46)));
@@ -111,13 +200,27 @@ export function community({ W = 1800, H = 1200, sunny = true, roadOn = true } = 
   land.push(communityCentre(900, 700, 560));
   land.push(rootedTree(1330, 712, 300));
   for (const x of [420, 500]) land.push(tree(x, 700, 110, C.green[3], C.wood[3]));
-  // A notice board and two benches in front, a bicycle leaning on the wall.
+  // A notice board and two benches in front. A seated figure's feet fall 0.42 of its height below its hips, so the
+  // benches' legs are cut to that drop at the cast's scale: the seats at 762, the feet on the ground at the road's edge.
+  const k = cast, seat = 762, seated = (top, h) => top + 0.42 * h, legs = seated(seat, 196 * k) - seat - 14;
   land.push(cut(g([rect(600, 740, 10, 90, C.wood[3]), rect(690, 740, 10, 90, C.wood[3]), rect(585, 690, 130, 70, C.wood[2]), rect(595, 700, 110, 50, C.stock[1])])), sheet(610, 706, 36, 38, -4, { lines: 2, wrap: flat }), sheet(656, 708, 34, 36, 5, { lines: 2, wrap: flat }));
-  for (const x of [780, 1060]) land.push(cut(g([rect(x - 70, 790, 140, 14, C.wood[2]), rect(x - 60, 804, 10, 40, C.wood[3]), rect(x + 50, 804, 10, 40, C.wood[3]), rect(x - 70, 760, 140, 10, C.wood[2]), rect(x - 60, 770, 10, 20, C.wood[3]), rect(x + 50, 770, 10, 20, C.wood[3])])));
+  for (const x of [780, 1060]) land.push(cut(g([rect(x - 70, seat, 140, 14, C.wood[2]), rect(x - 60, seat + 14, 10, legs, C.wood[3]), rect(x + 50, seat + 14, 10, legs, C.wood[3]), rect(x - 70, seat - 30, 140, 10, C.wood[2]), rect(x - 60, seat - 20, 10, 20, C.wood[3]), rect(x + 50, seat - 20, 10, 20, C.wood[3])])));
+  // The gathering: the worker in the lit doorway handing a visitor his folder; the elder reading the notice board;
+  // a man on one bench reading his papers, turned towards the board; a mother on the other, in profile so her seat
+  // reads, facing her adolescent son, who has turned to talk to the man in the wheelchair drawn up beside them.
+  const people = [
+    person(882, 704, 150 * k, { face: 1, pose: "hold", ...CENTRE.worker }),
+    person(952, 724, 154 * k, { face: -1, pose: "hold", ...CENTRE.visitor }),
+    person(556, 858, 200 * k, { face: 1, pose: "stand", ...CENTRE.elder }),
+    person(790, seated(seat, 192 * k), 192 * k, { face: -1, pose: "sit", shadow: false, ...CENTRE.reader }),
+    person(1030, seated(seat, 196 * k), 196 * k, { face: 1, pose: "sit", shadow: false, ...CENTRE.parent }),
+    person(1125, 888, 140 * k, { face: 1, pose: "talk", ...CENTRE.child }),
+    wheelchair(1262, 905, 185 * k, { face: -1, ...CENTRE.rider }),
+  ];
   fore.push(cut(hills({ W, y: 1130, amp: 26, fill: C.green[2], seed: 17, bottom: 1600, n: 7 })));
   if (roadOn) fore.push(flag(470, 1120, 210, C.sage));
   fore.push(tufts([[220, 1140, 22], [1500, 1130, 22], [1130, 1160, 16], [1700, 1150, 18]], C.green[5]));
-  return { back, land, fore };
+  return { back, land, people, fore };
 }
 
 export function storyFindsWay() {
@@ -126,7 +229,7 @@ export function storyFindsWay() {
     W, H,
     phone: [200, -350, 1300, 1625],
     thumb: [430, 380, 940, 705],
-    parts: [{ id: "sky", body: s.back.join("") }, { id: "centre", body: s.land.join("") }, { id: "flag", body: s.fore.join("") }],
+    parts: [{ id: "sky", body: s.back.join("") }, { id: "centre", body: [...s.land, ...s.people].join("") }, { id: "flag", body: s.fore.join("") }],
   };
 }
 
@@ -134,8 +237,8 @@ export function storyFindsWay() {
 
 export function storiesPanorama({ phone = false } = {}) {
   const W = 4800, H = 1200, PW = 1600;
-  const back = [sky(W, H, 570, C.cool[1], "#F6E7CF"), sun(4000, 230, 70)];
-  back.push(...[500, 1400, 2300, 3100, 4500].map((x, i) => far(cloud(x, 120 + (i % 3) * 40, 36 + (i % 2) * 8))));
+  const back = [sky(W, H, 570, C.cool[1], "#F6E7CF"), sun(500, 200, 70)];
+  back.push(...[900, 1400, 2300, 3100, 4500].map((x, i) => far(cloud(x, 120 + (i % 3) * 40, 36 + (i % 2) * 8))));
   back.push(far(hills({ W, y: 560, amp: 34, fill: C.cool[2], seed: 31, bottom: 1800, n: 20 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
   back.push(cut(hills({ W, y: 690, amp: 22, fill: C.green[1], seed: 9, bottom: 1800, n: 22 })), cut(hills({ W, y: 830, amp: 26, fill: C.green[2], seed: 19, bottom: 1800, n: 22 })));
@@ -143,24 +246,38 @@ export function storiesPanorama({ phone = false } = {}) {
   // Panel 1: the university, a civic block with arched windows, trees about it.
   const uni = [civic(760, 850, 900, { wall: C.stock[1], shade: C.stock[3], columns: 9 })];
   for (const x of [220, 320, 1240, 1340]) uni.push(tree(x, 852, 150, C.green[4], C.wood[3]));
-  // Panel 2: the Punjab fields with the rock on the road.
-  const pj = punjab({ W: 1800, H: 1200, sunny: false, roadOn: false });
+  // Panel 2: the Punjab fields; the tractor and the rock are drawn after the road, which runs through all three panels.
+  const pj = punjab({ W: 1800, H: 1200, sunny: false, roadOn: false, tractorAt: null });
   const fields = g([g(pj.back.slice(2), { transform: T.move(PW - 100, 0) }), g(g([...pj.land, ...pj.fore], { transform: T.move(PW - 100, 0) }), { "clip-path": "url(#mid)" })]);
-  // Panel 3: the community centre.
-  const cm = community({ W: 1800, H: 1200, sunny: false, roadOn: false });
+  // Panel 3: the community centre; its gathering, cut smaller for the road's width there, goes in after the road too, so the wheelchair sits on it.
+  const cm = community({ W: 1800, H: 1200, sunny: false, roadOn: false, cast: 0.62 });
   const centre = g(cm.land.slice(1), { transform: T.move(2 * PW - 100, 0) });
+  const gathering = g(cm.people, { transform: T.move(2 * PW - 100, 0) });
 
+  // The team setting out from the university, the largest figures on the strip since the road is widest there: the
+  // senior has turned back to say something to the lead and the junior, the analyst walks on ahead. The farmers and
+  // the officials stand either side of the rock at the road's scale there, the young farmer's hand short of the rock.
+  const people = [
+    ...[[880, 893, 100, 0.2, TEAM.lead], [924, 903, 96, 0.62, TEAM.junior], [1012, 931, 104, -1, TEAM.senior], [1054, 941, 98, 0.86, TEAM.analyst]]
+      .map(([x, y, h, phase, who]) => person(x, y, h, { ...(phase < 0 ? { face: -1, pose: "talk" } : { face: 1, pose: "walk", phase }), ...who, prop: undefined })),
+    ...officials(2628, 944, 0.62),
+    ...farmers(2275, 964, 0.55),
+  ];
   const ground = [
     `<clipPath id="mid"><path d="M${PW + 40},-400 C${PW - 60},600 ${PW + 120},900 ${PW + 20},1800 L${2 * PW - 20},1800 C${2 * PW + 80},900 ${2 * PW - 80},600 ${2 * PW + 30},-400 Z"/></clipPath>`,
     uni.join(""), centre, fields,
     road([[760, 850], [1100, 960], [1700, 1010], [2100, 1010], [2500, 930], [2900, 900], [3300, 960], [3700, 1000], [4150, 960], [4500, 820], [4700, 640]], 120, 40, C.stock[1], { edge: C.stock[4] }),
-    rock(2500, 936, 150),
-    flag(4280, 1090, 200, C.sage),
+    tractor(2140, 1040, 1.05, C.cool[4], C.cool[2]),
+    rock(2505, 936, 190),
+    ...people, gathering,
+    // The flag on the grass below the road's rise, clear of the gathering.
+    flag(4440, 1090, 200, C.sage),
     tufts([[200, 1100, 26], [980, 1120, 24], [3500, 1130, 24], [4650, 1100, 26]], C.green[5]),
   ];
   return {
     W, H,
-    phone: [1960, -100, 1440, 1200],
+    // The phone crop ends at the Punjab panel's edge rather than on the divider beyond it.
+    phone: [1660, -100, 1440, 1200],
     parts: [{ id: "sky", body: back.join("") }, { id: "land", body: ground.join("") }],
   };
 }
@@ -182,8 +299,8 @@ function lockedGate(x, y, w, h) {
 
 export function cropBurning({ phone = false } = {}) {
   const W = 2000, H = 1200;
-  const back = [sky(W, H, 600, C.cool[1], "#F6E7CF"), sun(1500, 255, 66)];
-  back.push(far(cloud(420, 190, 40)), far(cloud(980, 130, 34)));
+  const back = [sky(W, H, 600, C.cool[1], "#F6E7CF"), sun(480, 250, 66)];
+  back.push(far(cloud(980, 130, 34)), far(cloud(1400, 180, 40)));
   back.push(far(hills({ W, y: 600, amp: 26, fill: C.cool[2], seed: 8, bottom: 1600, n: 9 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
   const sides = [];
@@ -192,21 +309,31 @@ export function cropBurning({ phone = false } = {}) {
   sides.push(field(-200, 1040, 730, 1600, C.warm[2], { seed: 3, tick: C.warm[4], gap: 24 }));
   sides.push(field(-200, 1040, 850, 1600, C.warm[1], { seed: 4, tick: C.warm[3], gap: 30 }));
   sides.push(field(-200, 1040, 1000, 1600, C.warm[2], { seed: 9, tick: C.warm[4], gap: 26 }));
-  sides.push(farmhouse(300, 720, 220, C.stock[1], C.warm[3]), tree(470, 724, 110, C.green[3], C.wood[3]));
-  // Right: a lawn in front of the government building.
+  sides.push(farmhouse(phone ? 430 : 300, 720, 220, C.stock[1], C.warm[3]), tree(phone ? 600 : 470, 724, 110, C.green[3], C.wood[3]));
+  // Right: a lawn in front of the government building (a little to the left on phones, to stay in the crop).
   sides.push(field(1000, 2200, 650, 1600, C.green[1], { seed: 5 }), field(1020, 2200, 800, 1600, C.green[2], { seed: 6 }));
   for (const x of [1180, 1860]) sides.push(tree(x, 760, 150, C.green[4], C.wood[3]));
   // The gap between them: a stream running down from the gate.
   sides.push(cut(path("M985,690 C960,800 1040,900 990,1000 C950,1090 1010,1160 980,1400 L1090,1400 C1110,1160 1050,1090 1090,1000 C1130,900 1040,800 1015,690 Z", mix(C.cool[1], "#C9DDEE", 0.7))));
-  sides.push(civic(1500, 760, 460, { wall: C.stock[1], shade: C.stock[3], columns: 6 }));
+  sides.push(civic(phone ? 1470 : 1500, 760, phone ? 480 : 520, { wall: C.stock[1], shade: C.stock[3], columns: 6 }));
   sides.push(lockedGate(1000, 790, 190, 300));
-  sides.push(tractor(phone ? 470 : 360, 960, 1.2, C.cool[4], C.cool[2]));
+  const tx = phone ? 470 : 360;
+  sides.push(tractor(tx, 960, 1.5, C.cool[4], C.cool[2]));
+  // The elder and the young farmer beside their tractor on the stubble, the young one pointing at the gate; on the
+  // lawn, a step back so the building keeps its size over them, the official and the extension worker are deep in
+  // their own conversation, backs half turned to it: the gate locked, and nobody at it.
+  sides.push(...farmers(tx + 185, 1000, 1.08).slice(1));
+  sides.push(person(phone ? 1395 : 1430, 904, 172, { face: -1, pose: "hold", ...OFFICIALS.extension }), person(1320, 920, 180, { face: 1, pose: "talk", ...OFFICIALS.official }));
   // The bridge being laid across the gap: flat on the left, still pleated on the right; a stack of papers at its foot.
+  // The two researchers stand upright at its ends: one steadies the pleated stack with both hands, the other, at the
+  // laid plank's end, calls across the stream to him with an open hand.
   const by = 1060, bridge = [];
   bridge.push(raised(g([rect(860, by - 6, 320, 30, C.stock[1]), rect(860, by + 24, 320, 12, C.stock[3]), ...[0, 1, 2, 3, 4].map((i) => line(900 + i * 60, by - 6, 900 + i * 60, by + 24, C.stock[3], 2, { opacity: 0.5 }))])));
   bridge.push(raised(g([rect(1150, by - 60, 24, 60, C.wood[2]), rect(1176, by - 60, 24, 60, C.wood[2]), rect(1140, by - 64, 70, 10, C.wood[3])])));
   bridge.push(sheet(560, 1090, 150, 100, -6, { lines: 5, wrap: raised }), sheet(600, 1110, 140, 96, 5, { lines: 5, fill: C.stock[1], wrap: raised }));
-  bridge.push(sheet(1230, 1080, 150, 100, 7, { lines: 5, wrap: raised }));
+  bridge.push(sheet(1330, 1096, 150, 100, 7, { lines: 5, wrap: raised }));
+  // On phones the young farmer stands over the plank, so she steps left of him there.
+  bridge.push(person(phone ? 770 : 830, phone ? 1140 : 1134, 215, { face: 1, pose: "talk", ...BUILDERS.a }), person(1220, 1150, 220, { face: -1, pose: "hold", ...BUILDERS.b }));
   return {
     W, H,
     phone: [300, -330, 1440, 1800],
