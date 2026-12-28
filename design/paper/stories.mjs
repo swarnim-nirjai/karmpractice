@@ -11,10 +11,10 @@
  * its benches grow their legs to meet the seated figures' feet at whatever scale. The light
  * is from the upper left everywhere, so each sun sits in the left of its sky.
  */
-import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, flat, T, f, mix, smooth,
+import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, flat, laid, T, f, mix, smooth,
   sky, hills, mound, cloud, sun, road, tree, tufts, sheet, book, bookRow, sashWindow, archWindow, plant, roundTable, chair, sideChair, cup, pendant,
   seedling, rootedTree, flag, rock, field, tractor, farmhouse, waterTower, civic, house, signpost, haze } from "./kit.mjs";
-import { steam } from "./interiors.mjs";
+import { steam, floorboards } from "./interiors.mjs";
 import { person, SKIN, HAIR, CLOTH } from "./figures.mjs";
 
 /* ------------------------------------------------------------------ the casts */
@@ -87,8 +87,7 @@ function wheelchair(x, y, h, o = {}) {
 export function seminarRoom({ W = 1800, H = 1200, cutaway = false } = {}) {
   const floorY = 760, back = [], marks = [];
   back.push(rect(-W, -2 * H, 3 * W, 2 * H + floorY, C.stock[1]));
-  back.push(rect(-W, floorY, 3 * W, 2 * H, C.wood[0]));
-  for (let k = -16; k <= 16; k++) back.push(line(900 + k * 50, floorY, 900 + k * 440, H + 400, C.wood[1], 2.5, { opacity: 0.45 }));
+  back.push(...floorboards(W, H, floorY, { floor: C.wood[0], plank: C.wood[1] }));
   back.push(cut(rect(-W, floorY - 8, 3 * W, 14, C.stock[0])));
   // Two tall windows, the hills outside, and a pinboard between them.
   for (const x of [200, 1300]) {
@@ -144,12 +143,12 @@ export function punjab({ W = 1800, H = 1200, sunny = true, roadOn = true, tracto
   back.push(far(cloud(760, 190, 40)), far(cloud(1180, 140, 34)));
   back.push(far(hills({ W, y: 560, amp: 24, fill: C.cool[2], seed: 3, bottom: 1600, n: 8 })));
   if (sunny) back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
-  land.push(field(-200, W + 200, 580, 1600, C.warm[1], { seed: 2, tick: C.warm[3], gap: 30, wrap: cut }));
+  land.push(field(-200, W + 200, 580, 1600, C.warm[1], { seed: 2, tick: C.warm[3], gap: 30, wrap: laid }));
   // The farmhouse and the water tower keep inside the phone crop (x 1500), the tower's legs clear of the house's corner.
   land.push(farmhouse(1200, 650, 280, C.stock[1], C.warm[3]), waterTower(1420, 640, 260, C.cool[3], C.wood[3]));
   for (const x of [1075, 1660, 1740]) land.push(tree(x, 652, 90, C.green[3], C.wood[3]));
-  land.push(field(-200, W + 200, 700, 1600, C.warm[2], { seed: 3, tick: C.warm[4], gap: 26, wrap: cut }));
-  land.push(field(-200, W + 200, 860, 1600, C.warm[1], { seed: 4, tick: C.warm[3], gap: 32, wrap: cut }));
+  land.push(field(-200, W + 200, 700, 1600, C.warm[2], { seed: 3, tick: C.warm[4], gap: 26, wrap: laid }));
+  land.push(field(-200, W + 200, 860, 1600, C.warm[1], { seed: 4, tick: C.warm[3], gap: 32, wrap: laid }));
   if (roadOn) land.push(road([[-60, 1180], [300, 1060], [700, 980], [1000, 900], [1240, 820], [1360, 720], [1400, 660]], 240, 24, C.stock[1], { edge: C.stock[4] }));
   if (tractorAt) land.push(tractor(...tractorAt, C.cool[4], C.cool[2]));
   if (roadOn) land.push(rock(1040, 925, 290));
@@ -158,7 +157,7 @@ export function punjab({ W = 1800, H = 1200, sunny = true, roadOn = true, tracto
   // cut to that width; the three farmers on the road between their tractor and the rock, the young one pointing at
   // it, their feet well up on the card so the fore strip (drawn after them) leaves their shoes and shadows showing.
   const people = [...officials(1215, 858, 0.85), ...farmers(620, 1026)];
-  fore.push(field(-200, W + 200, 1040, 1700, C.warm[2], { seed: 9, tick: C.warm[4], gap: 28, wrap: cut }));
+  fore.push(field(-200, W + 200, 1040, 1700, C.warm[2], { seed: 9, tick: C.warm[4], gap: 28, wrap: laid }));
   return { back, land, people, fore };
 }
 
@@ -325,7 +324,7 @@ function stackedStories(strip) {
   // Each row: the strip's x from x0, its y from y0 to y1, and the row's height; the scale follows. The rows are
   // as tall as their stories need (the pediment to the team's feet, the tower's top to the tractor's wheels, the
   // centre's roof to the wheelchair) and start past the building, the analyst and the officials before them.
-  const rows = [[-364, 366, 960, 356], [1222, 354, 1050, 424], [2710, 276, 925, 380]];
+  const rows = [[-364, 366, 960, 356], [1222, 354, 1050, 424], [3140, 310, 890, 380]];
   const parts = [{ id: "paper", body: rect(0, 0, W, H, C.ivory) }];
   let top = 0;
   rows.forEach(([x0, y0, y1, h], i) => {

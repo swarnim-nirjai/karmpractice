@@ -3,7 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); }
 /* The page is ivory with a dotted grid over it; the bands and chapters that are not dark let it show through. */
-html { background: var(--paper) var(--grid-ink) 0 0 / var(--grid-tile) var(--grid-tile); --haze: rgb(247 243 234 / .84); }
+html { background: var(--paper) var(--grid-ink) 50% 0 / var(--grid-tile) var(--grid-tile); --haze: rgb(247 243 234 / .84); }
 /* The haze: every run of words sits on a soft patch of its band's own colour, feathered at the edges, so the grid
    stays in the margins and between blocks and recedes under the copy. Each band sets --haze to its colour; panels
    with a ground of their own (cards, washes, the hero scrim, the header) switch it off. */

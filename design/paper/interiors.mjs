@@ -22,16 +22,12 @@ export const glass = (x, y, s, fill = C.cool[1]) => cut(g([rect(x - s * 0.04, y 
 /* ------------------------------------------------------------------ the dining room and its door */
 
 /**
- * The room's walls and floor: warm stock above a dado rail, floorboards below, a rug. The boards
- * run toward us from the back wall, nine a side, each its own quad converging on the vanishing
- * point a little above the floor line, in two close tones that alternate, a darker seam between
- * them and butt joints staggered down their lengths.
+ * A floor of boards running toward us from the back wall at `floorY`: nine a side, each its own
+ * quad converging on a vanishing point a little above the floor line, in two close tones that
+ * alternate, a darker seam between them and butt joints staggered down their lengths.
  */
-function room(W, H, floorY, { wallTop = C.warm[0], wallLow = C.stock[2], rail = C.stock[0], floor = C.wood[1], plank = C.wood[2], rug } = {}) {
-  const back = [rect(-W, -2 * H, 3 * W, 2 * H + floorY, wallTop)];
-  back.push(rect(-W, floorY * 0.62, 3 * W, floorY * 0.38, wallLow));
-  back.push(cut(rect(-W, floorY * 0.62 - 10, 3 * W, 16, rail)));
-  back.push(rect(-W, floorY, 3 * W, 2 * H, floor));
+export function floorboards(W, H, floorY, { floor = C.wood[1], plank = C.wood[2] } = {}) {
+  const out = [rect(-W, floorY, 3 * W, 2 * H, floor)];
   const vx = W / 2, vy = floorY - 0.3 * (H - floorY), nearY = H + 300, d = W * 0.06;
   // Where a board edge that meets the floor line at x reaches a depth y on the screen.
   const across = (x, y) => vx + (x - vx) * ((y - vy) / (floorY - vy));
@@ -41,18 +37,27 @@ function room(W, H, floorY, { wallTop = C.warm[0], wallLow = C.stock[2], rail = 
   const r = rng(Math.round(W + floorY));
   for (let k = -9; k < 9; k++) {
     const x0 = vx + k * d, x1 = x0 + d, tone = mix(tones[(k + 9) % 2], floor, r() * 0.2);
-    back.push(poly([[x0, floorY], [x1, floorY], [across(x1, nearY), nearY], [across(x0, nearY), nearY]], tone));
-    back.push(line(x0, floorY, across(x0, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
+    out.push(poly([[x0, floorY], [x1, floorY], [across(x1, nearY), nearY], [across(x0, nearY), nearY]], tone));
+    out.push(line(x0, floorY, across(x0, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
     // One or two butt joints down each board, staggered against its neighbours'.
     for (let j = 0; j < 2; j++) {
       const z = Math.min(0.94, Math.max(0.06, (j + 0.5 + (r() - 0.5) * 0.7) / 2)), y = deep(z);
       if (j === 1 && r() < 0.35) continue;
-      back.push(line(across(x0, y), y, across(x1, y), y, seam, 1.5, { opacity: 0.45 }));
+      out.push(line(across(x0, y), y, across(x1, y), y, seam, 1.5, { opacity: 0.45 }));
     }
   }
-  back.push(line(vx + 9 * d, floorY, across(vx + 9 * d, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
+  out.push(line(vx + 9 * d, floorY, across(vx + 9 * d, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
+  return out;
+}
+
+/** The room's walls and floor: warm stock above a dado rail, floorboards below, a rug. */
+function room(W, H, floorY, { wallTop = C.warm[0], wallLow = C.stock[2], rail = C.stock[0], floor = C.wood[1], plank = C.wood[2], rug } = {}) {
+  const back = [rect(-W, -2 * H, 3 * W, 2 * H + floorY, wallTop)];
+  back.push(rect(-W, floorY * 0.62, 3 * W, floorY * 0.38, wallLow));
+  back.push(cut(rect(-W, floorY * 0.62 - 10, 3 * W, 16, rail)));
+  back.push(...floorboards(W, H, floorY, { floor, plank }));
   back.push(cut(rect(-W, floorY - 8, 3 * W, 14, rail)));
-  if (rug) back.push(cut(poly(rug.pts, rug.fill)), flat(poly(rug.pts.map(([x, y], i) => [x + (i < 2 ? (i ? -1 : 1) : i === 2 ? -1 : 1) * 26, y + (i < 2 ? 18 : -18)]), mix(rug.fill, C.shadow, 0.08))));
+  if (rug) back.push(cut(poly(rug.pts, rug.fill)), flat(poly(rug.pts.map(([x, y], i) => [x + (i < 2 ? (i ? -1 : 1) : i === 2 ? -1 : 1) * 26, y + (i < 2 ? -18 : 18)]), mix(rug.fill, C.shadow, 0.08))));
   return back;
 }
 
@@ -124,7 +129,7 @@ function diningRoom({ open = false, phone = false } = {}) {
   table.push(pendant(1000, -260, 560, 74, true, 0.95));
   // Two chairs close to us, seen from behind, framing the room.
   const near = phone ? [560, 1440] : [250, 1750];
-  const fore = g(near.map((x) => chair(x, 1330, 560, C.wood[2], C.cool[3])), { filter: "url(#blur1)" });
+  const fore = g(near.map((x) => chair(x, 1330, 560, C.wood[4], C.cool[3])));
   return {
     W, H,
     phone: [400, -230, 1200, 1500],
@@ -141,7 +146,6 @@ export const doorOpen = (o = {}) => diningRoom({ ...o, open: true });
 export function dishes() {
   const W = 1800, H = 1000, floorY = 560, vx = 900;
   const back = room(W, H, floorY, { wallTop: C.stock[1], wallLow: C.stock[3], floor: C.wood[1], plank: C.wood[2] });
-  for (const x of [380, 1420]) back.push(framedPicture(x, 300, 170, 130, x));
   // An arched window on the back wall, a path leading away outside.
   const wx = 790, ww = 220, wy = 110, wh = 290;
   back.push(`<clipPath id="small"><path d="M${wx},${wy + wh} L${wx},${wy + ww / 2} A${ww / 2},${ww / 2} 0 0 1 ${wx + ww},${wy + ww / 2} L${wx + ww},${wy + wh} Z"/></clipPath>`);
@@ -158,7 +162,7 @@ export function dishes() {
   const tableBits = [], chairs = [];
   for (const t of [0.86, 0.62, 0.38, 0.12]) for (const side of [-1, 1]) {
     const [x, y] = at(side, t), s = 1 - 0.62 * t;
-    chairs.push({ t, body: sideChair(x + side * 60 * s, y + 150 * s, 330 * s, C.wood[2], C.cool[3], -side) });
+    chairs.push({ t, body: sideChair(x + side * 60 * s, y + 150 * s, 330 * s, C.wood[4], C.cool[3], -side) });
   }
   tableBits.push(...chairs.filter((c) => c.t > 0.5).map((c) => c.body));
   tableBits.push(cut(g([
@@ -224,7 +228,7 @@ export function letsTalk({ phone = false } = {}) {
   back.push(sashWindow(260, 130, 260, 400, C.stock[0], "none"), sashWindow(1280, 130, 260, 400, C.stock[0], "none"));
   back.push(framedPicture(900, 300, 220, 160, 4));
   back.push(plant(1620, 632, 100, C.stock[3], C.green[4]));
-  const chairs = [sideChair(560, 900, 330, C.wood[2], C.green[3], 1), sideChair(1240, 900, 330, C.wood[2], C.cool[3], -1)];
+  const chairs = [sideChair(560, 900, 330, C.wood[4], C.green[3], 1), sideChair(1240, 900, 330, C.wood[4], C.cool[3], -1)];
   const table = [roundTable(900, 800, 200, C.wood[1], C.wood[3]), tableLamp(900, 790, 90), cup(830, 800, 30, C.cool[1]), sheet(930, 785, 70, 46, 8, { lines: 4 })];
   return {
     W, H,

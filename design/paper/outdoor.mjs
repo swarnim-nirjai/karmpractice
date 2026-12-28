@@ -88,9 +88,8 @@ export function hero({ phone = false, t } = {}) {
   desk.push(book(2120, 1245, 220, 46, C.cool[4], C.brass[1]), book(2140, 1200, 200, 44, C.green[5]));
   desk.push(openBook(540, 1286, 600, C.burgundy));
   // Planes gliding up and to the right; in the film they cross the frame over the loop.
-  const planes = [[520, 760, 46, -16, 0.0], [1620, 640, 36, -12, 0.42], [1080, 560, 26, -10, 0.74]].map(([x, y, s, a, ph], i) => {
-    if (!moving) return plane(x, y, s, 1, a);
-    const u = (t + ph) % 1, px = -200 + u * (W + 400), py = y - 90 * Math.sin(u * Math.PI) + 12 * Math.sin(turn * 2 + i);
+  const planes = [[520, 760, 46, -16, 0.257], [1620, 640, 36, -12, 0.65], [1080, 560, 26, -10, 0.457]].map(([x, y, s, a, ph], i) => {
+    const u = ((moving ? t : 0) + ph) % 1, px = -200 + u * (W + 400), py = y - 90 * Math.sin(u * Math.PI) + 12 * Math.sin(turn * 2 + i);
     return plane(px, py, s, 1, a - 6 * Math.cos(turn * 2 + i));
   });
   return {

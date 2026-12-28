@@ -1,10 +1,11 @@
 /**
- * The paper kit behind every KARM scene: heavy card in tonal stocks, lit by one warm key light
- * from the upper left. The material is in the filters: a close contact shadow and a wider
- * ambient one under every piece, a sliver of light along each cut edge, and a faint paper tooth.
- * Edges are die-cut sharp. The pieces (hills, roads, books, rooms, furniture) are below; there
- * are no figures, so people are present through what they leave: chairs, cups, papers, lit windows.
- * Everything returns SVG markup; a scene is a list of layers, back to front.
+ * The painting kit behind every KARM scene: oils on canvas in the site's own colours, lit by one
+ * warm key light from the upper left. The material is in the filters: objects (`cut`, `raised`,
+ * `far`) keep a soft shadow and a modelled edge; what is paint on the picture plane (`laid`: roads,
+ * fields, clouds) has neither; the `#oil` pass softens and enriches the whole frame, and `brush()`
+ * lays a field of tapered strokes over it, lit in relief. The pieces (hills, roads, books, rooms,
+ * furniture) are below; the people are in figures.mjs. Everything returns SVG markup; a scene is a
+ * list of layers, back to front.
  */
 
 /* The stocks: the site's ivory and card, then oat, sand and taupe; slate greys for distance; sage
@@ -97,6 +98,8 @@ export const raised = (children, a = {}) => g(children, { filter: "url(#raised)"
 export const far = (children, a = {}) => g(children, { filter: "url(#far)", ...a });
 /** A thin piece lying flat (a line of thread, a shadow-less mark). */
 export const flat = (children, a = {}) => g(children, { filter: "url(#flat)", ...a });
+/** Paint on the picture plane, not an object: a road, a field, a cloud. No shadow, no modelled edge. */
+export const laid = (children, a = {}) => g(children, { filter: "url(#laid)", ...a });
 
 let ids = 0;
 export const uid = (p = "k") => `${p}${++ids}`;
@@ -112,10 +115,14 @@ export const uid = (p = "k") => `${p}${++ids}`;
 export function brush(x0, y0, W, H, u, { horizon = y0 + 0.55 * H, calmTop = -Infinity, seed = 7, density = 1, dev = 1 } = {}) {
   const r = rng(seed * 7919 + Math.round(W + H));
   const gauss = () => (r() + r() + r() - 1.5) * 2;
-  const marks = [];
+  const marks = [], tails = uid("bt");
+  // Each mark is a loaded head thinning to a dry tail: a rounded bar filled with a gradient from its grey to
+  // neutral mid-grey. Twelve gradients serve every mark (the grey is quantised to them).
+  const steps = 12, level = (v) => Math.round(((v - 70) / 120) * (steps - 1));
+  const grads = Array.from({ length: steps }, (_, i) => { const v = Math.round(70 + (i * 120) / (steps - 1)); return `<linearGradient id="${tails}${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(${v},${v},${v})"/><stop offset=".55" stop-color="rgb(${v},${v},${v})"/><stop offset="1" stop-color="#808080"/></linearGradient>`; }).join("");
   const mark = (x, y, L, h, deg, d) => {
     const v = Math.max(70, Math.min(190, Math.round(128 + d * dev)));
-    marks.push(`<rect x="${f(x - L / 2)}" y="${f(y - h / 2)}" width="${f(L)}" height="${f(h)}" rx="${f(h / 2)}" fill="rgb(${v},${v},${v})" transform="rotate(${f(deg)} ${f(x)} ${f(y)})"/>`);
+    marks.push(`<rect x="${f(x - L / 2)}" y="${f(y - h / 2)}" width="${f(L)}" height="${f(h)}" rx="${f(h / 2)}" fill="url(#${tails}${level(v)})" transform="rotate(${f(deg + (r() < 0.5 ? 180 : 0))} ${f(x)} ${f(y)})"/>`);
   };
   const skyH = Math.max(0, Math.min(H, horizon - y0)), groundH = H - skyH;
   const n1 = Math.round((density * 1.7 * W * skyH) / (18 * u * u));
@@ -126,11 +133,11 @@ export function brush(x0, y0, W, H, u, { horizon = y0 + 0.55 * H, calmTop = -Inf
   }
   const n2 = Math.round((density * 1.7 * W * groundH) / (5.5 * u * u));
   for (let i = 0; i < n2; i++) {
-    const x = x0 + r() * W, y = y0 + skyH + r() * groundH;
+    const x = x0 + r() * W, y = y0 + skyH + r() * groundH, depth = 0.6 + 0.7 * ((y - y0 - skyH) / Math.max(1, groundH));
     const fan = ((x - x0 - W / 2) / W) * 14 * Math.min(1, (y - y0 - skyH) / Math.max(1, 0.5 * groundH));
-    mark(x, y, (2.5 + 6 * r()) * u, (0.5 + 1.0 * r()) * u, (r() - 0.5) * 22 + fan, gauss() * 26);
+    mark(x, y, (2.5 + 6 * r()) * u * depth, (0.5 + 1.0 * r()) * u * depth, (r() - 0.5) * 22 + fan, gauss() * 26);
   }
-  return `<rect x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}" fill="#808080"/>` + marks.join("");
+  return grads + `<rect x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}" fill="#808080"/>` + marks.join("");
 }
 
 /**
@@ -156,15 +163,15 @@ export function defs(u, W, H) {
   const grey = (inp, out) => `<feColorMatrix in="${inp}" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="${out}"/>`;
   const gamma = (e) => ["R", "G", "B"].map((c) => `<feFunc${c} type="gamma" amplitude="1" exponent="${e}" offset="0"/>`).join("");
   return `<defs>
-  <filter id="cut" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+  <filter id="cut" x="-70%" y="-30%" width="240%" height="175%" color-interpolation-filters="sRGB">
     ${shade(1.1 * u, 0.45 * u, 1.0 * u, ".12", "ambient")}${shade(0.45 * u, 0.2 * u, 0.4 * u, ".2", "contact")}${form()}
     ${merge(["ambient", "contact", "piece"])}
   </filter>
-  <filter id="raised" x="-30%" y="-30%" width="160%" height="180%" color-interpolation-filters="sRGB">
+  <filter id="raised" x="-80%" y="-35%" width="260%" height="190%" color-interpolation-filters="sRGB">
     ${shade(2.4 * u, 0.8 * u, 2.2 * u, ".16", "ambient")}${shade(0.6 * u, 0.3 * u, 0.7 * u, ".2", "contact")}${form(1.15)}
     ${merge(["ambient", "contact", "piece"])}
   </filter>
-  <filter id="far" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">
+  <filter id="far" x="-60%" y="-25%" width="220%" height="165%" color-interpolation-filters="sRGB">
     ${shade(1.0 * u, 0.3 * u, 0.6 * u, ".05", "ambient")}${form(0.8)}
     <feFlood flood-color="#EDE6D6" flood-opacity=".35" result="tintc"/><feComposite in="tintc" in2="SourceAlpha" operator="in" result="tint"/>
     ${merge(["ambient", "piece", "tint"])}
@@ -178,9 +185,10 @@ export function defs(u, W, H) {
     <feTurbulence type="fractalNoise" baseFrequency="${(1 / (5 * u)).toFixed(6)} ${(1 / (3 * u)).toFixed(6)}" numOctaves="1" seed="5" result="wave"/>
     <feDisplacementMap in="wet" in2="wave" scale="${f(0.14 * u)}" xChannelSelector="R" yChannelSelector="G" result="painted"/>
     <feColorMatrix in="painted" type="saturate" values="1.18" result="rich"/>
-    <feComponentTransfer in="rich" result="deep">${gamma(1.18)}</feComponentTransfer>
-    <feComposite in="deep" in2="painted" operator="in"/>
+    <feComponentTransfer in="rich">${gamma(1.18)}</feComponentTransfer>
   </filter>
+  <filter id="laid" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f(0.05 * u)}"/></filter>
+  <filter id="solid" x="0" y="0" width="100%" height="100%"><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 1 1"/></feComponentTransfer></filter>
   <filter id="relief" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feGaussianBlur stdDeviation="${f(0.06 * u)}" result="soft"/>
     <feColorMatrix in="soft" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  .3 .59 .11 0 0" result="hmap"/>
@@ -197,8 +205,8 @@ export function defs(u, W, H) {
     <feComposite in="ag" in2="bg" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="ab"/>
     <feComponentTransfer in="ab"><feFuncR type="linear" slope="1.2" intercept=".2"/><feFuncG type="linear" slope="1.2" intercept=".2"/><feFuncB type="linear" slope="1.2" intercept=".2"/><feFuncA type="table" tableValues="1 1"/></feComponentTransfer>
   </filter>
-  <filter id="blur1" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f(0.12 * u)}"/></filter>
-  <filter id="blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${f(0.5 * u)}"/></filter>
+  <filter id="blur1" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${f(0.12 * u)}"/></filter>
+  <filter id="blur2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${f(0.5 * u)}"/></filter>
   <filter id="blur3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f(1.1 * u)}"/></filter>
   <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${f(3 * u)}"/></filter>
   <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${f(0.8 * u)}"/></filter>
@@ -257,7 +265,7 @@ export const mound = (x, y, w, h, fill) => path(`M${f(x - w / 2)},${f(y)} C${f(x
 /** A thin bank of paper cloud, long and low, as a cut strip. */
 export function cloud(x, y, s, fill = C.stock[0]) {
   const d = `M${f(x - 2.6 * s)},${f(y)} C${f(x - 2.2 * s)},${f(y - 0.5 * s)} ${f(x - 1.4 * s)},${f(y - 0.55 * s)} ${f(x - 0.9 * s)},${f(y - 0.45 * s)} C${f(x - 0.6 * s)},${f(y - 1.05 * s)} ${f(x + 0.5 * s)},${f(y - 1.1 * s)} ${f(x + 0.8 * s)},${f(y - 0.5 * s)} C${f(x + 1.4 * s)},${f(y - 0.7 * s)} ${f(x + 2.2 * s)},${f(y - 0.4 * s)} ${f(x + 2.5 * s)},${f(y)} Z`;
-  return cut(path(d, fill));
+  return laid(path(d, fill));
 }
 
 /** The one marigold light: the sun, laid in with a loaded brush (a pale core, broad warm strokes, a darker rim away from the light) and its glow on everything near it. */
@@ -277,7 +285,7 @@ export function sun(x, y, r, { halo = 1 } = {}) {
 }
 
 /** A winding ribbon of card: a road along a centre line, `w0` wide at its start and `w1` at its end. */
-export function road(centre, w0, w1, fill, { edge, upto = 1, dash = true, wrap = cut } = {}) {
+export function road(centre, w0, w1, fill, { edge, upto = 1, dash = true, wrap = laid } = {}) {
   const n = 48, left = [], right = [];
   let p = sampleSpline(centre, n);
   if (upto < 1) {
@@ -505,9 +513,9 @@ export function door(x, y, w, h, { locked = true, frame = C.stock[2], light: lig
     bits.push(path(arch(x, w, y, h), lightFill));
     if (outside) bits.push(`<clipPath id="${id}"><path d="${arch(x, w, y, h)}"/></clipPath>`, g(outside, { "clip-path": `url(#${id})` }));
     bits.push(cut(g([
-      path(`M${f(x)},${f(y + w * 0.2)} L${f(x - w * 0.42)},${f(y + w * 0.05)} L${f(x - w * 0.42)},${f(y + h + w * 0.06)} L${f(x)},${f(y + h)} Z`, C.wood[2]),
-      path(`M${f(x - w * 0.05)},${f(y + h * 0.3)} L${f(x - w * 0.34)},${f(y + h * 0.26)} L${f(x - w * 0.34)},${f(y + h * 0.4)} L${f(x - w * 0.05)},${f(y + h * 0.43)} Z`, C.wood[3], { opacity: 0.6 }),
-      path(`M${f(x - w * 0.05)},${f(y + h * 0.6)} L${f(x - w * 0.34)},${f(y + h * 0.6)} L${f(x - w * 0.34)},${f(y + h * 0.75)} L${f(x - w * 0.05)},${f(y + h * 0.74)} Z`, C.wood[3], { opacity: 0.6 }),
+      path(`M${f(x)},${f(y + w * 0.2)} L${f(x - w * 0.42)},${f(y + w * 0.05)} L${f(x - w * 0.42)},${f(y + h + w * 0.06)} L${f(x)},${f(y + h)} Z`, "#6C1B37"),
+      path(`M${f(x - w * 0.05)},${f(y + h * 0.3)} L${f(x - w * 0.34)},${f(y + h * 0.26)} L${f(x - w * 0.34)},${f(y + h * 0.4)} L${f(x - w * 0.05)},${f(y + h * 0.43)} Z`, dark, { opacity: 0.7 }),
+      path(`M${f(x - w * 0.05)},${f(y + h * 0.6)} L${f(x - w * 0.34)},${f(y + h * 0.6)} L${f(x - w * 0.34)},${f(y + h * 0.75)} L${f(x - w * 0.05)},${f(y + h * 0.74)} Z`, dark, { opacity: 0.7 }),
     ])));
   }
   return g(bits);
@@ -603,7 +611,7 @@ export function rootedTree(x, y, h) {
 }
 
 /** A band of field strips between two wavy edges; stubble ticks across it if `tick`. */
-export function field(x0, x1, y0, y1, fill, { tick, seed = 1, gap = 22, wrap = cut } = {}) {
+export function field(x0, x1, y0, y1, fill, { tick, seed = 1, gap = 22, wrap = laid } = {}) {
   const r = rng(seed), top = [], bits = [];
   for (let x = x0; x <= x1 + 1; x += (x1 - x0) / 8) top.push([x, y0 + (r() - 0.5) * 12]);
   bits.push(path(`M${f(x0)},${f(y1)} L${top.map(([x, y]) => `${f(x)},${f(y)}`).join(" L")} L${f(x1)},${f(y1)} Z`, fill));

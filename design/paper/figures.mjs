@@ -16,7 +16,7 @@
  * stride) to animate; `wrap` is cut by default, far for people a long way off; `shadow: false`
  * drops the contact shadow (for someone seated on a chair, say).
  */
-import { C, g, path, rect, circle, ellipse, poly, stroke, cut, far, mix, f } from "./kit.mjs";
+import { C, g, path, rect, circle, ellipse, poly, stroke, cut, far, mix, f, rng, uid } from "./kit.mjs";
 
 /* Skin and hair, in the range a real room holds. */
 export const SKIN = ["#EBCBAE", "#DCB08E", "#C8936B", "#A9744E", "#86573A", "#5E3B27"];
@@ -172,10 +172,11 @@ function profile(x, y, h, o, face) {
   // The near arm, cut apart so its shadow falls on the body, and whatever it holds.
   const near = arm(P.arm, true);
   const held = prop(o, near.hand, near.ang, h, y);
-  const shadow = o.shadow === false ? "" : ellipse(x + (P.seated ? 0.16 * h : 0.06 * h), y + 0.008 * h, (P.seated ? 0.22 : 0.19) * h, 0.026 * h, C.shadow, { opacity: 0.3, filter: "url(#blur2)" });
+  const shadow = o.shadow === false ? "" : ground(x + (P.seated ? 0.16 * h : 0.06 * h), y + 0.01 * h, (P.seated ? 0.3 : 0.26) * h, 0.05 * h);
   // Mirrored first, filtered after: Chrome's lighting filters turn black inside a mirrored group.
   const mirror = (m) => (face === -1 ? g(m, { transform: `translate(${f(x)} 0) scale(-1 1) translate(${f(-x)} 0)` }) : m);
-  return g([shadow, wrap(mirror(g([...back, ...front]))), wrap(mirror(g([near.bits, ...held])))]);
+  const pieces = [mirror(g([...back, ...front])), mirror(g([near.bits, ...held]))];
+  return g([shadow, g(pieces.map((m) => wrap(room(x, y, h) + m)), { class: "fig" }), dabs(x, y, h, pieces.join(""))]);
 }
 
 function facing(x, y, h, o) {
@@ -234,8 +235,46 @@ function facing(x, y, h, o) {
   if (o.dupatta && o.headCover) front.push(path(`M${f(hx - hr * 1.2)},${f(hy + hry * 0.4)} C${f(hx - hr * 1.35)},${f(hy - hry * 1.35)} ${f(hx + hr * 1.35)},${f(hy - hry * 1.35)} ${f(hx + hr * 1.2)},${f(hy + hry * 0.4)} L${f(hx + hr * 1.05)},${f(hy + hry * 0.4)} C${f(hx + hr * 1.05)},${f(hy - hry * 0.75)} ${f(hx - hr * 1.05)},${f(hy - hry * 0.75)} ${f(hx - hr * 1.05)},${f(hy + hry * 0.4)} Z`, o.dupatta));
 
   const heldR = prop(o, armR.hand, armR.ang, h, y);
-  const shadow = o.shadow === false ? "" : ellipse(x + 0.05 * h, y + 0.008 * h, 0.2 * h, 0.026 * h, C.shadow, { opacity: 0.3, filter: "url(#blur2)" });
-  return g([shadow, wrap(g([armL.bits, ...back, ...front])), wrap(g([armR.bits, ...heldR]))]);
+  const shadow = o.shadow === false ? "" : ground(x + 0.05 * h, y + 0.01 * h, 0.27 * h, 0.05 * h);
+  const pieces = [g([armL.bits, ...back, ...front]), g([armR.bits, ...heldR])];
+  return g([shadow, g(pieces.map((m) => wrap(room(x, y, h) + m)), { class: "fig" }), dabs(x, y, h, pieces.join(""))]);
+}
+
+/**
+ * The shadow a figure leaves on the ground: an ellipse a little to the lower right of the feet,
+ * darkest under them and fading to nothing at its rim. A gradient and not a blur, so it is as soft
+ * for a small figure far off as for a large one near, and no filter's box can cut it square.
+ */
+function ground(cx, cy, rx, ry) {
+  const id = uid("gs"), stop = (at, op) => `<stop offset="${at}" stop-color="${C.shadow}" stop-opacity="${op}"/>`;
+  return `<radialGradient id="${id}">${stop(0, 0.38)}${stop(0.45, 0.24)}${stop(0.8, 0.06)}${stop(1, 0)}</radialGradient>` + ellipse(cx, cy, rx, ry, `url(#${id})`);
+}
+
+/**
+ * Room for a figure's shadow. A filter works inside a box measured from the piece it is on, and a
+ * person is narrow: without this unpainted rectangle around them the soft shadow is cut off square
+ * a little way from the body, and shows as a faint box on pale ground.
+ */
+const room = (x, y, h) => rect(x - 0.6 * h, y - 1.15 * h, 1.2 * h, 1.4 * h, "none");
+
+/**
+ * A figure's own brushwork. The frame's strokes are broader than a face, so `render.mjs` holds them
+ * back over people (it finds them by the `fig` class) and each figure is given these instead: small
+ * dabs laid down the length of the body, each a grey a little above or below mid-grey, blended in
+ * overlay and lit like the frame's strokes, and kept to the figure by its own silhouette. They are
+ * seeded by where the figure is drawn, and a film moves its walkers from outside, so the dabs
+ * travel with them. Figures too small for a dab to be more than a pixel go without.
+ */
+function dabs(x, y, h, silhouette) {
+  if (h < 90) return "";
+  const r = rng(Math.round(x * 7 + y * 13 + h * 3) + 11), id = uid("fig"), gauss = () => (r() + r() + r() - 1.5) * 2;
+  const x0 = x - 0.55 * h, y0 = y - 1.12 * h, W = 1.1 * h, H = 1.16 * h, marks = [];
+  for (let i = 0; i < 320; i++) {
+    const cx = x0 + r() * W, cy = y0 + r() * H, L = (0.05 + 0.06 * r()) * h, t = (0.02 + 0.02 * r()) * h, v = Math.round(128 + gauss() * 18);
+    marks.push(`<rect x="${f(cx - t / 2)}" y="${f(cy - L / 2)}" width="${f(t)}" height="${f(L)}" rx="${f(t / 2)}" fill="rgb(${v},${v},${v})" transform="rotate(${f((r() - 0.5) * 44)} ${f(cx)} ${f(cy)})"/>`);
+  }
+  return `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}">${silhouette}</mask>` +
+    `<g class="dabs" mask="url(#${id})" style="mix-blend-mode:overlay" opacity=".55"><g filter="url(#relief)"><rect x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}" fill="#808080"/>${marks.join("")}</g></g>`;
 }
 
 /** What a hand holds: papers, a book, a folder, a bag, a stick, a cup. */

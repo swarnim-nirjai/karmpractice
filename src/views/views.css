@@ -1,14 +1,14 @@
 /* The plain pages (everything but KARM): bands of content in the site's palette and type, no line. */
 
-.page { --side: clamp(1.25rem, 5vw, 4rem); display: block; padding-top: var(--top); outline: none; }
+.page { --side: clamp(1.25rem, 5vw, 4rem); display: block; min-height: calc(100svh - 17rem); padding-top: var(--top); outline: none; } /* the footer meets the bottom of a tall screen on short pages */
 
 /* Bands */
 .sec { padding: clamp(3.5rem, 8vw, 6.5rem) var(--side); scroll-margin-top: var(--top); }
 .sec__in { max-width: 70rem; margin: 0 auto; }
 .sec:not([class*="sec--"]) + .sec:not([class*="sec--"]) { padding-top: 0; }
-.sec--card { background: var(--card) var(--grid-ink) 0 0 / var(--grid-tile) var(--grid-tile); border-block: 1px solid var(--rule); --haze: rgb(255 253 248 / .84); }
-.sec--night { --ink: var(--night-ink); --ink-2: var(--night-ink-2); --voice: var(--night-voice); --rule: var(--night-rule); --line: var(--night-ink); background: var(--night) var(--grid-ivory) 0 0 / var(--grid-tile) var(--grid-tile); color: var(--night-ink); --haze: rgb(20 33 61 / .84); }
-.sec--marigold { --ink: var(--midnight); --ink-2: var(--midnight); --voice: var(--midnight); --rule: color-mix(in srgb, var(--midnight) 22%, transparent); background: var(--marigold) var(--grid-dark) 0 0 / var(--grid-tile) var(--grid-tile); color: var(--midnight); --haze: rgb(242 165 65 / .84); }
+.sec--card { background: var(--card) var(--grid-ink) 50% 0 / var(--grid-tile) var(--grid-tile); border-block: 1px solid var(--rule); --haze: rgb(255 253 248 / .84); }
+.sec--night { --ink: var(--night-ink); --ink-2: var(--night-ink-2); --voice: var(--night-voice); --rule: var(--night-rule); --line: var(--night-ink); background: var(--night) var(--grid-ivory) 50% 0 / var(--grid-tile) var(--grid-tile); color: var(--night-ink); --haze: rgb(20 33 61 / .84); }
+.sec--marigold { --ink: var(--midnight); --ink-2: var(--midnight); --voice: var(--midnight); --rule: color-mix(in srgb, var(--midnight) 22%, transparent); background: var(--marigold) var(--grid-dark) 50% 0 / var(--grid-tile) var(--grid-tile); color: var(--midnight); --haze: rgb(242 165 65 / .84); }
 .sec__head { max-width: 46em; margin-bottom: 2.4em; }
 .sec__head .lead { margin-bottom: 0; }
 .sec .note { max-width: 46em; margin: 2em 0 0; color: var(--ink-2); }
@@ -59,7 +59,7 @@ html.stack .page .hero .display { font-size: clamp(2.4em, 5vw, 4em); line-height
 .text-link { display: inline-flex; align-items: center; gap: .5em; font-weight: 600; color: var(--voice); }
 
 /* Footer */
-.site-foot { padding: 3.5rem clamp(1.25rem, 5vw, 4rem) calc(2.25rem + env(safe-area-inset-bottom)); background: var(--night) var(--grid-ivory) 0 0 / var(--grid-tile) var(--grid-tile); --haze: rgb(20 33 61 / .84); color: var(--night-ink-2); font-size: .92em; --ink: var(--night-ink); --line: var(--night-ink); --voice: var(--night-voice); }
+.site-foot { padding: 3.5rem clamp(1.25rem, 5vw, 4rem) calc(2.25rem + env(safe-area-inset-bottom)); background: var(--night) var(--grid-ivory) 50% 0 / var(--grid-tile) var(--grid-tile); --haze: rgb(20 33 61 / .84); color: var(--night-ink-2); font-size: .92em; --ink: var(--night-ink); --line: var(--night-ink); --voice: var(--night-voice); }
 .site-foot__in { max-width: 70rem; margin: 0 auto; display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 1.75rem 2.5rem; align-items: start; }
 .site-foot__brand { display: flex; align-items: center; gap: 0.875rem; }
 .site-foot__mark { width: 3.625rem; height: 2.5rem; flex: none; overflow: visible; }
