@@ -84,19 +84,17 @@ export default function Scene({ scene, alt, eager = false, className = "", art, 
 }
 
 /**
- * Two scenes in the same frame, the second fading in over the first once the reader reaches
- * the passage that `turnAt` names: the locked door, then the open one.
+ * Two scenes in the same frame, the second fading in over the first once the middle of the
+ * painting has risen past the middle of the screen: the locked door, then the open one.
  */
-export function SceneTurn({ first, second, turnAt, className = "", art }) {
-  const [turned, setTurned] = useState(false);
+export function SceneTurn({ first, second, className = "", art }) {
+  const [turned, setTurned] = useState(false), middle = useRef(null);
   useEffect(() => {
-    const target = document.querySelector(turnAt);
-    if (!target) return undefined;
-    // The scene turns once the passage is in the upper part of the screen, and back if the reader scrolls up past it.
-    const io = new IntersectionObserver(([e]) => setTurned(e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: "0px 0px -45% 0px" });
-    io.observe(target);
+    // A mark at the painting's middle, watched against the upper half of the screen: open once it is in it or above it.
+    const io = new IntersectionObserver((seen) => setTurned(seen.at(-1).isIntersecting || seen.at(-1).boundingClientRect.top < 0), { rootMargin: "0px 0px -50% 0px" });
+    io.observe(middle.current);
     return () => io.disconnect();
-  }, [turnAt]);
+  }, []);
   const { size: [w, h], phone: [pw, ph] = [w, h] } = SCENES[first];
   return (
     <figure
@@ -108,6 +106,7 @@ export function SceneTurn({ first, second, turnAt, className = "", art }) {
       <div className="scene__paper">
         <Picture scene={first} hidden={turned} />
         <Picture scene={second} className="scene__base scene__next" hidden={!turned} />
+        <span ref={middle} className="scene__middle" />
       </div>
     </figure>
   );

@@ -92,8 +92,8 @@ export function seminarRoom({ W = 1800, H = 1200, cutaway = false } = {}) {
   // Two tall windows, the hills outside, and a pinboard between them.
   for (const x of [200, 1300]) {
     back.push(`<clipPath id="sw${x}"><rect x="${x}" y="150" width="300" height="440"/></clipPath>`);
-    back.push(g([rect(x, 150, 300, 440, "#F3E6D0"), far(hills({ W: 300, y: 420, amp: 12, fill: C.cool[2], seed: x, bottom: 600, n: 4 }).replace("<path", `<path transform="translate(${x} 0)"`)),
-      cut(hills({ W: 300, y: 470, amp: 10, fill: C.green[2], seed: x + 2, bottom: 600, n: 4 }).replace("<path", `<path transform="translate(${x} 0)"`))], { "clip-path": `url(#sw${x})` }));
+    back.push(g([rect(x, 150, 300, 440, "#F3E6D0"), laid(hills({ W: 300, y: 420, amp: 12, fill: C.cool[2], seed: x, bottom: 600, n: 4 }).replace("<path", `<path transform="translate(${x} 0)"`)),
+      laid(hills({ W: 300, y: 470, amp: 10, fill: C.green[2], seed: x + 2, bottom: 600, n: 4 }).replace("<path", `<path transform="translate(${x} 0)"`))], { "clip-path": `url(#sw${x})` }));
     back.push(sashWindow(x, 150, 300, 440, C.stock[0], "none"));
   }
   // The pinboard sits level with the windows' sills, low enough for a raised hand to reach its lower notes.
@@ -127,7 +127,7 @@ export function storyBefore() {
   const W = 1800, H = 1200, s = seminarRoom({ W, H });
   return {
     W, H,
-    phone: [200, -350, 1300, 1625],
+    phone: [285, -180, 1230, 1384],
     thumb: [330, 380, 1140, 855],
     brush: { horizon: 760 },
     parts: [{ id: "room", body: s.back.join("") }, { id: "table", body: s.furniture.join("") }],
@@ -136,12 +136,12 @@ export function storyBefore() {
 
 /* ------------------------------------------------------------------ story 2: when the journey slows down */
 
-/** Punjab in stubble season: fields of warm card, a farmhouse and a water tower, a road blocked by a burgundy rock; the farmers by their tractor on this side of it, the officials on the other, looking across. `tractorAt` is [x, y, scale], or null to leave the tractor to the caller. */
+/** Punjab in stubble season: fields of warm sand, a farmhouse and a water tower, a road blocked by a burgundy rock; the farmers by their tractor on this side of it, the officials on the other, looking across. `tractorAt` is [x, y, scale], or null to leave the tractor to the caller. */
 export function punjab({ W = 1800, H = 1200, sunny = true, roadOn = true, tractorAt = [430, 1030, 1.5] } = {}) {
   const back = [], land = [], fore = [];
   if (sunny) back.push(sky(W, H, 560, C.cool[1], "#F6E7CF"), sun(360, 230, 66));
-  back.push(far(cloud(760, 190, 40)), far(cloud(1180, 140, 34)));
-  back.push(far(hills({ W, y: 560, amp: 24, fill: C.cool[2], seed: 3, bottom: 1600, n: 8 })));
+  back.push(laid(cloud(760, 190, 40)), laid(cloud(1180, 140, 34)));
+  back.push(laid(hills({ W, y: 560, amp: 24, fill: C.cool[2], seed: 3, bottom: 1600, n: 8 })));
   if (sunny) back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
   land.push(field(-200, W + 200, 580, 1600, C.warm[1], { seed: 2, tick: C.warm[3], gap: 30, wrap: laid }));
   // The farmhouse and the water tower keep inside the phone crop (x 1500), the tower's legs clear of the house's corner.
@@ -155,7 +155,7 @@ export function punjab({ W = 1800, H = 1200, sunny = true, roadOn = true, tracto
   land.push(tufts([[200, 1140, 24], [1400, 1120, 22], [1700, 1040, 20], [900, 1150, 18]], C.warm[4]));
   // The official and the extension worker on the road beyond the rock, where it has narrowed to half its width, and
   // cut to that width; the three farmers on the road between their tractor and the rock, the young one pointing at
-  // it, their feet well up on the card so the fore strip (drawn after them) leaves their shoes and shadows showing.
+  // it, their feet well up on the ground so the fore strip (drawn after them) leaves their shoes and shadows showing.
   const people = [...officials(1215, 858, 0.85), ...farmers(620, 1026)];
   fore.push(field(-200, W + 200, 1040, 1700, C.warm[2], { seed: 9, tick: C.warm[4], gap: 28, wrap: laid }));
   return { back, land, people, fore };
@@ -165,7 +165,7 @@ export function storySlows() {
   const W = 1800, H = 1200, s = punjab({ W, H });
   return {
     W, H,
-    phone: [200, -350, 1300, 1625],
+    phone: [285, -180, 1230, 1384],
     thumb: [290, 470, 1060, 795],
     brush: { horizon: 560 },
     parts: [{ id: "sky", body: s.back.join("") }, { id: "fields", body: [...s.land, ...s.people, ...s.fore].join("") }],
@@ -193,10 +193,10 @@ function communityCentre(x, y, w) {
 export function community({ W = 1800, H = 1200, sunny = true, roadOn = true, cast = 1 } = {}) {
   const back = [], land = [], fore = [];
   if (sunny) back.push(sky(W, H, 560, C.cool[1], "#F6E7CF"), sun(420, 230, 66));
-  back.push(far(cloud(760, 170, 40)), far(cloud(1430, 210, 46)));
-  back.push(far(hills({ W, y: 560, amp: 30, fill: C.cool[2], seed: 11, bottom: 1600, n: 8 })));
+  back.push(laid(cloud(760, 170, 40)), laid(cloud(1430, 210, 46)));
+  back.push(laid(hills({ W, y: 560, amp: 30, fill: C.cool[2], seed: 11, bottom: 1600, n: 8 })));
   if (sunny) back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
-  land.push(cut(hills({ W, y: 680, amp: 20, fill: C.green[1], seed: 13, bottom: 1600, n: 8 })));
+  land.push(laid(hills({ W, y: 680, amp: 20, fill: C.green[1], seed: 13, bottom: 1600, n: 8 })));
   if (roadOn) land.push(road([[260, 1290], [560, 1090], [980, 960], [1360, 880], [1560, 770], [1480, 650], [1600, 575]], 300, 28, C.stock[1], { edge: C.stock[4] }));
   land.push(communityCentre(900, 700, 560));
   land.push(rootedTree(1330, 712, 300));
@@ -218,7 +218,7 @@ export function community({ W = 1800, H = 1200, sunny = true, roadOn = true, cas
     person(1125, 888, 140 * k, { face: 1, pose: "talk", ...CENTRE.child }),
     wheelchair(1262, 905, 185 * k, { face: -1, ...CENTRE.rider }),
   ];
-  fore.push(cut(hills({ W, y: 1130, amp: 26, fill: C.green[2], seed: 17, bottom: 1600, n: 7 })));
+  fore.push(laid(hills({ W, y: 1130, amp: 26, fill: C.green[2], seed: 17, bottom: 1600, n: 7 })));
   if (roadOn) fore.push(flag(470, 1120, 210, C.sage));
   fore.push(tufts([[220, 1140, 22], [1500, 1130, 22], [1130, 1160, 16], [1700, 1150, 18]], C.green[5]));
   return { back, land, people, fore };
@@ -228,7 +228,7 @@ export function storyFindsWay() {
   const W = 1800, H = 1200, s = community({ W, H });
   return {
     W, H,
-    phone: [200, -350, 1300, 1625],
+    phone: [285, -180, 1230, 1384],
     thumb: [430, 380, 940, 705],
     brush: { horizon: 560 },
     parts: [{ id: "sky", body: s.back.join("") }, { id: "centre", body: [...s.land, ...s.people].join("") }, { id: "flag", body: s.fore.join("") }],
@@ -247,14 +247,15 @@ export function storyFindsWay() {
 export function storiesPanorama({ phone = false } = {}) {
   const W = 4800, H = 1200, PW = 1600;
   const back = [sky(W, H, 570, C.cool[1], "#F6E7CF"), sun(500, 200, 70)];
-  back.push(...[900, 1400, 2300, 3100, 4500].map((x, i) => far(cloud(x, 120 + (i % 3) * 40, 36 + (i % 2) * 8))));
-  back.push(far(hills({ W, y: 560, amp: 34, fill: C.cool[2], seed: 31, bottom: 1800, n: 20 })));
+  back.push(...[900, 1400, 2300, 3100, 4500].map((x, i) => laid(cloud(x, 120 + (i % 3) * 40, 36 + (i % 2) * 8))));
+  back.push(laid(hills({ W: phone ? 5600 : W, y: 560, amp: 34, fill: C.cool[2], seed: 31, bottom: 1800, n: 20 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
   // The ground, full width under all three panels: the far band just below the ridge, then the two lawns.
+  const LW = phone ? 5600 : W; // the phone's last row looks past the strip's end
   const lawns = () => [
-    cut(hills({ W, y: 586, amp: 10, fill: C.green[0], seed: 5, bottom: 1800, n: 24 })),
-    cut(hills({ W, y: 690, amp: 22, fill: C.green[1], seed: 9, bottom: 1800, n: 22 })),
-    cut(hills({ W, y: 830, amp: 26, fill: C.green[2], seed: 19, bottom: 1800, n: 22 })),
+    laid(hills({ W: LW, y: 586, amp: 10, fill: C.green[0], seed: 5, bottom: 1800, n: 24 })),
+    laid(hills({ W: LW, y: 690, amp: 22, fill: C.green[1], seed: 9, bottom: 1800, n: 22 })),
+    laid(hills({ W: LW, y: 830, amp: 26, fill: C.green[2], seed: 19, bottom: 1800, n: 22 })),
   ];
   back.push(...lawns());
 
@@ -264,7 +265,7 @@ export function storiesPanorama({ phone = false } = {}) {
   // Panel 2: the Punjab fields, clipped to the middle of the strip (their own far ridge is left out: the strip has
   // one); the tractor and the rock are drawn after the road, which runs through all three panels.
   const pj = punjab({ W: 1800, H: 1200, sunny: false, roadOn: false, tractorAt: null });
-  const fields = g(g([...pj.land, ...pj.fore], { transform: T.move(PW - 100, 0) }), { "clip-path": "url(#mid)" });
+  const fields = g(g([...pj.land, ...pj.fore], { transform: T.move(PW - 100, 0) }), { mask: "url(#mid)" });
   // Panel 3: the community centre; its gathering, cut smaller for the road's width there, goes in after the road too, so the wheelchair sits on it.
   const cm = community({ W: 1800, H: 1200, sunny: false, roadOn: false, cast: 0.62 });
   const centre = g(cm.land.slice(1), { transform: T.move(2 * PW - 100, 0) });
@@ -276,10 +277,13 @@ export function storiesPanorama({ phone = false } = {}) {
   const lap = (pts, seed, dir) => { const r = rng(seed); return pts.map(([x, y]) => [x + dir * (20 + r() * 40), y]); };
   const sandL = wander(PW + 30, 61), sandR = wander(2 * PW + 200, 62), lawnL = lap(sandL, 63, 1), lawnR = lap(sandR, 64, -1);
   const down = (pts) => smooth(pts), up = (pts) => smooth([...pts].reverse()).replace(/^M/, "L");
+  // Each ground ends in a soft, ragged edge, so sand and grass are worked into each other wet.
+  const lost = (id, d) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-800" y="-500" width="${LW + 1600}" height="2400"><path d="${d}" fill="#fff" filter="url(#ragged)"/></mask>`;
   const clips = [
-    `<clipPath id="mid"><path d="${down(sandL)}${up(sandR)}Z"/></clipPath>`,
-    `<clipPath id="lawnL"><path d="M-600,-400 L-600,1800 ${up(lawnL)}Z"/></clipPath>`,
-    `<clipPath id="lawnR"><path d="M${W + 600},-400 L${W + 600},1800 ${up(lawnR)}Z"/></clipPath>`,
+    `<filter id="ragged" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="14" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".006 .03" numOctaves="2" seed="8"/><feDisplacementMap in="b" scale="110" xChannelSelector="R" yChannelSelector="G"/></filter>`,
+    lost("mid", `${down(sandL)}${up(sandR)}Z`),
+    lost("lawnL", `M-600,-400 L-600,1800 ${up(lawnL)}Z`),
+    lost("lawnR", `M${LW + 600},-400 L${LW + 600},1800 ${up(lawnR)}Z`),
   ];
 
   // The team setting out from the university, the largest figures on the strip since the road is widest there: the
@@ -293,9 +297,11 @@ export function storiesPanorama({ phone = false } = {}) {
   ];
   const ground = [
     ...clips,
-    fields, g(lawns(), { "clip-path": "url(#lawnL)" }), g(lawns(), { "clip-path": "url(#lawnR)" }),
+    fields, g(lawns(), { mask: "url(#lawnL)" }), g(lawns(), { mask: "url(#lawnR)" }),
     uni.join(""), centre,
-    road([[760, 850], [1100, 960], [1700, 1010], [2100, 1010], [2500, 930], [2900, 900], [3300, 960], [3700, 1000], [4150, 960], [4500, 820], [4700, 640]], 120, 40, C.stock[1], { edge: C.stock[4] }),
+    // A few trees where the sand meets the grass.
+    ...[[1604, 648, 74], [1660, 742, 104], [1612, 868, 140], [3392, 652, 74], [3452, 756, 104], [3384, 858, 136]].map(([x, y, h]) => tree(x, y, h, C.green[4], C.wood[3], { wrap: far })),
+    road([[760, 848], [774, 892], [880, 934], [1100, 960], [1700, 1010], [2100, 1010], [2500, 930], [2900, 900], [3300, 960], [3700, 1000], [4150, 960], [4500, 820], [4680, 660], [4740, 592]], 120, 36, C.stock[1], { edge: C.stock[4] }),
     tractor(2140, 1040, 1.05, C.cool[4], C.cool[2]),
     rock(2505, 936, 190),
     ...people, gathering,
@@ -324,7 +330,7 @@ function stackedStories(strip) {
   // Each row: the strip's x from x0, its y from y0 to y1, and the row's height; the scale follows. The rows are
   // as tall as their stories need (the pediment to the team's feet, the tower's top to the tractor's wheels, the
   // centre's roof to the wheelchair) and start past the building, the analyst and the officials before them.
-  const rows = [[-364, 366, 960, 356], [1222, 354, 1050, 424], [3140, 310, 890, 380]];
+  const rows = [[-364, 366, 960, 356], [1222, 354, 1050, 424], [3140, 268, 900, 380]];
   const parts = [{ id: "paper", body: rect(0, 0, W, H, C.ivory) }];
   let top = 0;
   rows.forEach(([x0, y0, y1, h], i) => {
@@ -366,11 +372,11 @@ function boundaryWall(x0, x1, y) {
 export function cropBurning({ phone = false } = {}) {
   const W = 2000, H = 1200;
   const back = [sky(W, H, 600, C.cool[1], "#F6E7CF"), sun(480, 250, 66)];
-  back.push(far(cloud(980, 130, 34)), far(cloud(1400, 180, 40)));
-  back.push(far(hills({ W, y: 600, amp: 26, fill: C.cool[2], seed: 8, bottom: 1600, n: 9 })));
+  back.push(laid(cloud(980, 130, 34)), laid(cloud(1400, 180, 40)));
+  back.push(laid(hills({ W, y: 600, amp: 26, fill: C.cool[2], seed: 8, bottom: 1600, n: 9 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
   const sides = [];
-  // Left: stubble fields in warm card strips, the tractor at rest. The ground runs on to 1750, under the phone crop's foot.
+  // Left: stubble fields in warm strips, the tractor at rest. The ground runs on to 1750, under the phone crop's foot.
   sides.push(field(-200, 1040, 640, 1750, C.warm[1], { seed: 2, tick: C.warm[3], gap: 28 }));
   sides.push(field(-200, 1040, 730, 1750, C.warm[2], { seed: 3, tick: C.warm[4], gap: 24 }));
   sides.push(field(-200, 1040, 850, 1750, C.warm[1], { seed: 4, tick: C.warm[3], gap: 30 }));
@@ -405,7 +411,7 @@ export function cropBurning({ phone = false } = {}) {
   bridge.push(person(phone ? 770 : 830, phone ? 1140 : 1134, 215, { face: 1, pose: "talk", ...BUILDERS.a }), person(1220, 1150, 220, { face: -1, pose: "hold", ...BUILDERS.b }));
   return {
     W, H,
-    phone: [300, -150, 1440, 1800],
+    phone: [300, -60, 1440, 1500],
     brush: { horizon: 600 },
     parts: [{ id: "sky", body: back.join("") }, { id: "sides", body: sides.join("") }, { id: "bridge", body: bridge.join("") }],
   };

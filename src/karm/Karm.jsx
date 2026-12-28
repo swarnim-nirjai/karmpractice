@@ -203,13 +203,13 @@ function Attention() {
       </div>
 
       <div className="block door">
-        <SceneTurn first="doorClosed" second="doorOpen" turnAt="#door-turn" art="frame" className="door__scene" />
+        <SceneTurn first="doorClosed" second="doorOpen" art="frame" className="door__scene" />
       </div>
 
       <div className="block story-text">
         <p className="lead rv">Research journeys can be a little like that.</p>
         <p className="body rv">Sometimes the evidence is strong, but an important relationship is missing. Sometimes people are interested, but nobody has responsibility for taking the next step.</p>
-        <p className="lead rv" id="door-turn"><span className="hl">KARM helps identify the conditions that may be affecting progress.</span></p>
+        <p className="lead rv"><span className="hl">KARM helps identify the conditions that may be affecting progress.</span></p>
         <p className="body rv">It also recognises that not knowing something isn’t the same as something being wrong.</p>
         <p className="body rv">Where the evidence is unclear, KARM helps identify what needs to be understood before drawing conclusions.</p>
       </div>

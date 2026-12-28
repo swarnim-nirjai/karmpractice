@@ -1,6 +1,8 @@
 /* The plain pages (everything but KARM): bands of content in the site's palette and type, no line. */
 
-.page { --side: clamp(1.25rem, 5vw, 4rem); display: block; min-height: calc(100svh - 17rem); padding-top: var(--top); outline: none; } /* the footer meets the bottom of a tall screen on short pages */
+.page { --side: clamp(1.25rem, 5vw, 4rem); display: block; padding-top: var(--top); outline: none; }
+#root:has(> .page) { display: flex; flex-direction: column; min-height: 100svh; } /* on a short page the footer still meets the bottom of the screen */
+#root > .page { flex: 1 0 auto; }
 
 /* Bands */
 .sec { padding: clamp(3.5rem, 8vw, 6.5rem) var(--side); scroll-margin-top: var(--top); }

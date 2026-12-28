@@ -7,7 +7,7 @@
  * the door is locked, and once it is open two more coming in through the doorway. The other rooms
  * are empty; their chairs, the laid table and the lit lamp say people are expected.
  */
-import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, flat, wash, T, f, mix, ease, span,
+import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, laid, flat, wash, T, f, mix, ease, span,
   sky, hills, mound, cloud, sun, road, sampleSpline, tree, chair, sideChair, armchair, roundTable, teapot, cup, pendant, tableLamp, door, archWindow, sashWindow,
   plant, openBook, book, bookRow, sheet, plate, cloche, candle, framedPicture, seedling, haze } from "./kit.mjs";
 import { person, SKIN, HAIR, CLOTH } from "./figures.mjs";
@@ -22,21 +22,21 @@ export const glass = (x, y, s, fill = C.cool[1]) => cut(g([rect(x - s * 0.04, y 
 /* ------------------------------------------------------------------ the dining room and its door */
 
 /**
- * A floor of boards running toward us from the back wall at `floorY`: nine a side, each its own
+ * A floor of boards running toward us from the back wall at `floorY`: seventeen a side, each its own
  * quad converging on a vanishing point a little above the floor line, in two close tones that
  * alternate, a darker seam between them and butt joints staggered down their lengths.
  */
 export function floorboards(W, H, floorY, { floor = C.wood[1], plank = C.wood[2] } = {}) {
   const out = [rect(-W, floorY, 3 * W, 2 * H, floor)];
-  const vx = W / 2, vy = floorY - 0.3 * (H - floorY), nearY = H + 300, d = W * 0.06;
+  const vx = W / 2, vy = floorY - 0.3 * (H - floorY), nearY = H + 300, d = W * 0.034, side = 17;
   // Where a board edge that meets the floor line at x reaches a depth y on the screen.
   const across = (x, y) => vx + (x - vx) * ((y - vy) / (floorY - vy));
   // Depth 0 is the back wall, 1 the foot of the frame; the screen compresses the far end.
   const deep = (z) => vy + (floorY - vy) / (1 - z * (1 - (floorY - vy) / (nearY - vy)));
-  const seam = mix(plank, C.shadow, 0.3), tones = [plank, mix(plank, floor, 0.5)];
+  const seam = mix(plank, C.shadow, 0.3), tones = [mix(plank, floor, 0.35), mix(plank, floor, 0.55)];
   const r = rng(Math.round(W + floorY));
-  for (let k = -9; k < 9; k++) {
-    const x0 = vx + k * d, x1 = x0 + d, tone = mix(tones[(k + 9) % 2], floor, r() * 0.2);
+  for (let k = -side; k < side; k++) {
+    const x0 = vx + k * d, x1 = x0 + d, tone = mix(tones[(k + side) % 2], floor, r() * 0.35);
     out.push(poly([[x0, floorY], [x1, floorY], [across(x1, nearY), nearY], [across(x0, nearY), nearY]], tone));
     out.push(line(x0, floorY, across(x0, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
     // One or two butt joints down each board, staggered against its neighbours'.
@@ -46,7 +46,7 @@ export function floorboards(W, H, floorY, { floor = C.wood[1], plank = C.wood[2]
       out.push(line(across(x0, y), y, across(x1, y), y, seam, 1.5, { opacity: 0.45 }));
     }
   }
-  out.push(line(vx + 9 * d, floorY, across(vx + 9 * d, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
+  out.push(line(vx + side * d, floorY, across(vx + side * d, nearY), nearY, seam, 1.5, { opacity: 0.5 }));
   return out;
 }
 
@@ -64,8 +64,8 @@ function room(W, H, floorY, { wallTop = C.warm[0], wallLow = C.stock[2], rail = 
 function diningRoom({ open = false, phone = false } = {}) {
   const W = 2000, H = 1200, floorY = 720;
   const back = room(W, H, floorY, { rug: { pts: [[300, 1000], [1700, 1000], [1560, 760], [440, 760]], fill: C.cool[1] } });
-  // Two pictures either side of the door, a console with books under the right one.
-  for (const x of [470, 1530]) back.push(framedPicture(x, 330, 190, 140, x));
+  // Two pictures either side of the door (the phone's crop would slice them, so it goes without), a console with books.
+  if (!phone) for (const x of [470, 1530]) back.push(framedPicture(x, 330, 190, 140, x));
   // The console and its plant step in a little on phones so the crop does not slice them.
   const kx = phone ? -70 : 0;
   back.push(cut(g([rect(1430 + kx, 560, 200, 14, C.wood[2]), rect(1440 + kx, 574, 10, 140, C.wood[2]), rect(1610 + kx, 574, 10, 140, C.wood[2])])), bookRow(1450 + kx, 560, 110, 60, [C.cool[4], C.green[5], C.burgundy, C.warm[4]], 7));
@@ -132,7 +132,7 @@ function diningRoom({ open = false, phone = false } = {}) {
   const fore = g(near.map((x) => chair(x, 1330, 560, C.wood[4], C.cool[3])));
   return {
     W, H,
-    phone: [400, -230, 1200, 1500],
+    phone: [400, -80, 1200, 1350],
     brush: { horizon: floorY },
     parts: [{ id: "wall", body: back.join("") }, { id: "table", body: [...arriving, ...chairs, ...seated, ...table].join("") }, { id: "chair", body: fore }],
   };
@@ -146,15 +146,17 @@ export const doorOpen = (o = {}) => diningRoom({ ...o, open: true });
 export function dishes() {
   const W = 1800, H = 1000, floorY = 560, vx = 900;
   const back = room(W, H, floorY, { wallTop: C.stock[1], wallLow: C.stock[3], floor: C.wood[1], plank: C.wood[2] });
-  // An arched window on the back wall, a path leading away outside.
-  const wx = 790, ww = 220, wy = 110, wh = 290;
-  back.push(`<clipPath id="small"><path d="M${wx},${wy + wh} L${wx},${wy + ww / 2} A${ww / 2},${ww / 2} 0 0 1 ${wx + ww},${wy + ww / 2} L${wx + ww},${wy + wh} Z"/></clipPath>`);
-  back.push(g([sky(600, 600, wy + 200, C.cool[1], "#F6E7CF").replace(/<rect/g, "<rect"), far(cloud(wx + 150, wy + 90, 16)),
-    hills({ W: 240, y: wy + 210, amp: 10, fill: C.cool[2], seed: 2, bottom: 900, n: 4 }).replace("<path", `<path transform="translate(${wx} 0)"`),
-    hills({ W: 240, y: wy + 240, amp: 8, fill: C.green[2], seed: 5, bottom: 900, n: 4 }).replace("<path", `<path transform="translate(${wx} 0)"`),
-    tree(wx + 60, wy + 242, 40, C.green[3], C.wood[3], { wrap: far })], { "clip-path": "url(#small)" }));
-  back.push(archWindow(wx, wy, ww, wh, C.stock[0], "none"));
-  back.push(plant(1180, 548, 56, C.stock[3], C.green[4]), plant(640, 548, 48, C.stock[3], C.green[3]));
+  // Two arched windows on the back wall, the same morning in both, and the wall plain between them for the lamp.
+  const ww = 220, wy = 110, wh = 290;
+  for (const [k, wx] of [[0, 380], [1, 1200]]) {
+    const view = (o) => hills({ W: 240, bottom: 900, n: 4, ...o }).replace("<path", `<path transform="translate(${wx} 0)"`);
+    back.push(`<clipPath id="small${k}"><path d="M${wx},${wy + wh} L${wx},${wy + ww / 2} A${ww / 2},${ww / 2} 0 0 1 ${wx + ww},${wy + ww / 2} L${wx + ww},${wy + wh} Z"/></clipPath>`);
+    back.push(g([sky(600, 600, wy + 200, C.cool[1], "#F6E7CF").replace(/<rect/g, `<rect transform="translate(${wx} 0)"`), cloud(wx + 130 - 50 * k, wy + 90, 16),
+      view({ y: wy + 210, amp: 10, fill: C.cool[2], seed: 2 + k }), view({ y: wy + 240, amp: 8, fill: C.green[2], seed: 5 + k }),
+      tree(wx + (k ? 160 : 60), wy + 246, 52, C.green[3], C.wood[3], { wrap: far })], { "clip-path": `url(#small${k})` }));
+    back.push(archWindow(wx, wy, ww, wh, C.stock[0], "none"));
+  }
+  back.push(plant(1060, 548, 56, C.stock[3], C.green[4]), plant(740, 548, 48, C.stock[3], C.green[3]));
 
   // The long table in one-point perspective, eight empty chairs along it.
   const farY = 610, nearY = 960, fl = 790, fr = 1010, nl = 470, nr = 1330;
@@ -197,9 +199,9 @@ export function closingChairs({ phone = false } = {}) {
   // A tall arched window, the morning outside; its light falls across the floor.
   const wx = 700, ww = 400, wy = 90, wh = 480;
   back.push(`<clipPath id="win"><path d="M${wx},${wy + wh} L${wx},${wy + ww / 2} A${ww / 2},${ww / 2} 0 0 1 ${wx + ww},${wy + ww / 2} L${wx + ww},${wy + wh} Z"/></clipPath>`);
-  back.push(g([sky(1800, 1000, wy + 330, C.cool[1], "#F6E7CF"), sun(wx + 290, wy + 200, 46), far(cloud(wx + 110, wy + 120, 22)),
-    far(hills({ W: 420, y: wy + 360, amp: 14, fill: C.cool[2], seed: 2, bottom: 900, n: 4 }).replace("<path", `<path transform="translate(${wx - 10} 0)"`)),
-    cut(hills({ W: 420, y: wy + 410, amp: 12, fill: C.green[2], seed: 5, bottom: 900, n: 4 }).replace("<path", `<path transform="translate(${wx - 10} 0)"`)),
+  back.push(g([sky(1800, 1000, wy + 330, C.cool[1], "#F6E7CF"), sun(wx + 290, wy + 200, 46), laid(cloud(wx + 110, wy + 120, 22)),
+    laid(hills({ W: 420, y: wy + 360, amp: 14, fill: C.cool[2], seed: 2, bottom: 900, n: 4 }).replace("<path", `<path transform="translate(${wx - 10} 0)"`)),
+    laid(hills({ W: 420, y: wy + 410, amp: 12, fill: C.green[2], seed: 5, bottom: 900, n: 4 }).replace("<path", `<path transform="translate(${wx - 10} 0)"`)),
     tree(wx + 90, wy + 412, 70, C.green[3], C.wood[3], { wrap: far })], { "clip-path": "url(#win)" }));
   back.push(archWindow(wx, wy, ww, wh, C.stock[0], "none"));
   back.push(poly([[wx + 20, floorY], [wx + ww - 20, floorY], [wx + ww + 260, H + 40], [wx - 260, H + 40]], "#FFF1D6", { opacity: 0.4, filter: "url(#soft)" }));
@@ -224,7 +226,7 @@ export function closingChairs({ phone = false } = {}) {
 export function letsTalk({ phone = false } = {}) {
   const W = 1800, H = 1000, floorY = 640;
   const back = room(W, H, floorY, { wallTop: C.stock[1], wallLow: C.stock[3], floor: C.wood[1], plank: C.wood[2], rug: { pts: [[420, 930], [1380, 930], [1280, 720], [520, 720]], fill: C.warm[1] } });
-    for (const x of [390, 1410]) back.push(`<clipPath id="lw${x}"><rect x="${x - 130}" y="130" width="260" height="400"/></clipPath>`, g([rect(x - 130, 130, 260, 400, "#F3E6D0"), far(hills({ W: 260, y: 400, amp: 12, fill: C.cool[2], seed: x, bottom: 530, n: 4 }).replace("<path", `<path transform="translate(${x - 130} 0)"`)), cut(hills({ W: 260, y: 450, amp: 10, fill: C.green[1], seed: x + 1, bottom: 530, n: 4 }).replace("<path", `<path transform="translate(${x - 130} 0)"`))], { "clip-path": `url(#lw${x})` }));
+    for (const x of [390, 1410]) back.push(`<clipPath id="lw${x}"><rect x="${x - 130}" y="130" width="260" height="400"/></clipPath>`, g([rect(x - 130, 130, 260, 400, "#F3E6D0"), laid(hills({ W: 260, y: 400, amp: 12, fill: C.cool[2], seed: x, bottom: 530, n: 4 }).replace("<path", `<path transform="translate(${x - 130} 0)"`)), laid(hills({ W: 260, y: 450, amp: 10, fill: C.green[1], seed: x + 1, bottom: 530, n: 4 }).replace("<path", `<path transform="translate(${x - 130} 0)"`))], { "clip-path": `url(#lw${x})` }));
   back.push(sashWindow(260, 130, 260, 400, C.stock[0], "none"), sashWindow(1280, 130, 260, 400, C.stock[0], "none"));
   back.push(framedPicture(900, 300, 220, 160, 4));
   back.push(plant(1620, 632, 100, C.stock[3], C.green[4]));
@@ -254,8 +256,10 @@ export function introBook({ t = 1 } = {}) {
 
   const back = [sky(W, H, 520, C.cool[1], "#F6E7CF"), sun(cx + 240, 440 + 70 * (1 - ease(sp(0, 0.8))), 70, { halo: 1.1 })];
   const drift = -14 * (1 - t);
-  back.push(far(cloud(380 + drift, 200, 40)), far(cloud(1520 + drift, 170, 46)));
-  back.push(far(hills({ W, y: 510, amp: 26, fill: C.cool[2], seed: 3, bottom: 1400, n: 9 })));
+  back.push(laid(cloud(380 + drift, 200, 40)), laid(cloud(1520 + drift, 170, 46)));
+  back.push(laid(hills({ W, y: 510, amp: 26, fill: C.cool[2], seed: 3, bottom: 1400, n: 9 })));
+  // Fields between the ridge and the desk, so the book opens onto a landscape.
+  back.push(laid(hills({ W, y: 610, amp: 22, fill: C.green[0], seed: 13, bottom: 1400, n: 8 })), laid(hills({ W, y: 706, amp: 20, fill: C.green[1], seed: 17, bottom: 1400, n: 7 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.2));
   // The desk, with a lamp, a cup and papers; the open book in the middle.
   const desk = [cut(g([rect(-W, 790, 3 * W, 600, C.wood[1]), ...[830, 880, 950, 1040].map((y) => line(-W, y, 2 * W, y, C.wood[2], 2.5, { opacity: 0.5 })), rect(-W, 786, 3 * W, 10, C.wood[2])]))];
@@ -265,10 +269,10 @@ export function introBook({ t = 1 } = {}) {
   desk.push(openBook(cx, 880, 1240, C.burgundy));
   // Pop-up hills standing on the pages, the road rising from the gutter, trees rising with them; the clouds simply float.
   const popup = [];
-  [[cx - 360, 870, 520, 250, C.green[1], 0.06], [cx + 360, 870, 520, 250, C.green[1], 0.1], [cx - 220, 880, 420, 170, C.green[2], 0.16], [cx + 220, 880, 420, 170, C.green[2], 0.2]]
-    .forEach(([x, y, w, h, fill, at]) => popup.push(rise(cut(mound(x, y, w, h, fill)), sp(at, at + 0.26), y)));
+  [[cx - 360, 870, 520, 250, C.green[2], 0.06], [cx + 360, 870, 520, 250, C.green[2], 0.1], [cx - 220, 880, 420, 170, C.green[3], 0.16], [cx + 220, 880, 420, 170, C.green[3], 0.2]]
+    .forEach(([x, y, w, h, fill, at]) => popup.push(rise(laid(mound(x, y, w, h, fill)), sp(at, at + 0.26), y)));
   const unroll = ease(sp(0.3, 0.72));
-  const way = [[cx, 912], [cx + 70, 826], [cx - 56, 730], [cx + 36, 636], [cx, 534]];
+  const way = [[cx, 930], [cx + 14, 862], [cx + 62, 790], [cx - 44, 706], [cx + 30, 624], [cx, 534]];
   if (unroll > 0.01) popup.push(road(way, 176, 12, C.stock[1], { edge: C.stock[4], upto: unroll }));
   if (unroll > 0.01 && unroll < 1) {
     const pts = sampleSpline(way, 40), m = unroll * 40, k = Math.min(39, Math.floor(m)), u = m - k;

@@ -22,6 +22,7 @@
 /* Two scenes in one frame: the second fades in over the first */
 .scene__next { z-index: 1; opacity: 0; transition: opacity 1.6s var(--ease); }
 .scene--turn.is-turned .scene__next { opacity: 1; }
+.scene__middle { position: absolute; top: 50%; left: 0; width: 1px; height: 1px; pointer-events: none; }
 
 /* A film over its still: it fades in once it plays, and a film that plays once stays on its last frame */
 .scene__film { z-index: 3; opacity: 0; transition: opacity .9s var(--ease); background: transparent; }

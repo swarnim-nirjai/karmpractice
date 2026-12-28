@@ -1,7 +1,7 @@
 /**
  * People, as the paper artists cut them: silhouettes in realistic proportion (about seven and
  * a half heads tall), no drawn faces, posture and gesture doing the telling. Each figure is a
- * few layers of card (the far limbs a shade darker, the near arm cut separately so its shadow
+ * few layers (the far limbs a shade darker, the near arm cut separately so its shadow
  * falls on the body), with a soft contact shadow where it stands. Clothing is cut in the same
  * tonal stocks as the scenes, with Indian dress (kurta, sari, dupatta, turban) where the story
  * is set in Punjab.
@@ -262,7 +262,7 @@ const room = (x, y, h) => rect(x - 0.6 * h, y - 1.15 * h, 1.2 * h, 1.4 * h, "non
  * back over people (it finds them by the `fig` class) and each figure is given these instead: small
  * dabs laid down the length of the body, each a grey a little above or below mid-grey, blended in
  * overlay and lit like the frame's strokes, and kept to the figure by its own silhouette. They are
- * seeded by where the figure is drawn, and a film moves its walkers from outside, so the dabs
+ * kept off the head, where one would read as a hand to the face, seeded by where the figure is drawn, and a film moves its walkers from outside, so the dabs
  * travel with them. Figures too small for a dab to be more than a pixel go without.
  */
 function dabs(x, y, h, silhouette) {
@@ -270,10 +270,13 @@ function dabs(x, y, h, silhouette) {
   const r = rng(Math.round(x * 7 + y * 13 + h * 3) + 11), id = uid("fig"), gauss = () => (r() + r() + r() - 1.5) * 2;
   const x0 = x - 0.55 * h, y0 = y - 1.12 * h, W = 1.1 * h, H = 1.16 * h, marks = [];
   for (let i = 0; i < 320; i++) {
-    const cx = x0 + r() * W, cy = y0 + r() * H, L = (0.05 + 0.06 * r()) * h, t = (0.02 + 0.02 * r()) * h, v = Math.round(128 + gauss() * 18);
+    const cx = x0 + r() * W, cy = y0 + (0.31 + 0.69 * r()) * H, L = (0.05 + 0.06 * r()) * h, t = (0.02 + 0.02 * r()) * h, v = Math.round(128 + gauss() * 18);
     marks.push(`<rect x="${f(cx - t / 2)}" y="${f(cy - L / 2)}" width="${f(t)}" height="${f(L)}" rx="${f(t / 2)}" fill="rgb(${v},${v},${v})" transform="rotate(${f((r() - 0.5) * 44)} ${f(cx)} ${f(cy)})"/>`);
   }
-  return `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}">${silhouette}</mask>` +
+  // The side away from the light, and the legs, fall into a cool shade.
+  const shade = `<linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="${f(x - 0.1 * h)}" y1="${f(y - 0.95 * h)}" x2="${f(x + 0.2 * h)}" y2="${f(y - 0.55 * h)}"><stop offset="0" stop-color="#FFF1D6"/><stop offset=".35" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C8C1BE"/></linearGradient>`;
+  return `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}">${silhouette}</mask>` + shade +
+    `<g class="dabs" mask="url(#${id})" style="mix-blend-mode:multiply"><rect x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}" fill="url(#${id}s)"/></g>` +
     `<g class="dabs" mask="url(#${id})" style="mix-blend-mode:overlay" opacity=".55"><g filter="url(#relief)"><rect x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}" fill="#808080"/>${marks.join("")}</g></g>`;
 }
 

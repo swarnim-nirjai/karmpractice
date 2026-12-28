@@ -235,13 +235,6 @@ export function wash(x, y, w, h, top, bottom, a = {}) {
   return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>` + rect(x, y, w, h, `url(#${id})`, a);
 }
 
-/** The sheen the key light leaves across a large flat sheet: lighter at the upper left, a touch darker lower right. */
-export function sheen(shape, strength = 0.1) {
-  const id = uid("s");
-  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${f(strength)}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${C.shadow}" stop-opacity="${f(strength * 0.8)}"/></linearGradient>` +
-    shape.replace(/fill="[^"]*"/, `fill="url(#${id})"`);
-}
-
 /** Haze over everything drawn so far: distance, in the sky's colour. */
 export const haze = (x, y, w, h, colour, opacity) => rect(x, y, w, h, colour, { opacity });
 
@@ -251,72 +244,92 @@ export const haze = (x, y, w, h, colour, opacity) => rect(x, y, w, h, colour, { 
 export const sky = (W, H, horizon, top = C.cool[1], low = C.warm[0]) =>
   rect(-W, -3 * H, 3 * W, 3 * H + 2, top) + wash(-W, 0, 3 * W, horizon + 40, top, low) + rect(-W, horizon + 30, 3 * W, 2 * H, low);
 
-/** A ridge of paper hills across the width, filled down to `bottom`. */
+/** The light on a rise of ground: warm along the crest at `top`, the colour itself below it, a shade deeper at the foot. */
+function rising(fill, top, depth) {
+  const id = uid("h");
+  return [`url(#${id})`, `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(top)}" x2="0" y2="${f(top + depth)}"><stop offset="0" stop-color="${mix(fill, "#FFF6E0", 0.16)}"/><stop offset=".4" stop-color="${fill}"/><stop offset="1" stop-color="${mix(fill, C.shadow, 0.14)}"/></linearGradient>`];
+}
+
+/** A ridge of hills across the width, filled down to `bottom`. */
 export function hills({ W, y, amp, fill, seed = 1, bottom, n = 7, lift = 0 }) {
   const r = rng(seed), list = [];
   for (let i = 0; i <= n; i++) list.push([(-0.08 + (1.16 * i) / n) * W, y - lift * Math.sin((i / n) * Math.PI) + (r() - 0.5) * 2 * amp]);
-  const top = smooth(list).slice(1);
-  return path(`M${f(-0.1 * W)},${f(bottom)} L${top.split("C")[0]} C${top.split("C").slice(1).join("C")} L${f(1.1 * W)},${f(bottom)} Z`, fill);
+  const top = smooth(list).slice(1), [paint, def] = rising(fill, y - amp - Math.max(0, lift), 90 + 7 * amp);
+  return path(`M${f(-0.1 * W)},${f(bottom)} L${top.split("C")[0]} C${top.split("C").slice(1).join("C")} L${f(1.1 * W)},${f(bottom)} Z`, paint) + def;
 }
 
 /** One rounded hill (a mound) centred on x. */
-export const mound = (x, y, w, h, fill) => path(`M${f(x - w / 2)},${f(y)} C${f(x - w * 0.32)},${f(y - h * 1.02)} ${f(x + w * 0.32)},${f(y - h * 1.02)} ${f(x + w / 2)},${f(y)} Z`, fill);
-
-/** A thin bank of paper cloud, long and low, as a cut strip. */
-export function cloud(x, y, s, fill = C.stock[0]) {
-  const d = `M${f(x - 2.6 * s)},${f(y)} C${f(x - 2.2 * s)},${f(y - 0.5 * s)} ${f(x - 1.4 * s)},${f(y - 0.55 * s)} ${f(x - 0.9 * s)},${f(y - 0.45 * s)} C${f(x - 0.6 * s)},${f(y - 1.05 * s)} ${f(x + 0.5 * s)},${f(y - 1.1 * s)} ${f(x + 0.8 * s)},${f(y - 0.5 * s)} C${f(x + 1.4 * s)},${f(y - 0.7 * s)} ${f(x + 2.2 * s)},${f(y - 0.4 * s)} ${f(x + 2.5 * s)},${f(y)} Z`;
-  return laid(path(d, fill));
+export function mound(x, y, w, h, fill) {
+  const [paint, def] = rising(fill, y - h * 0.78, h * 0.8);
+  return path(`M${f(x - w / 2)},${f(y)} C${f(x - w * 0.32)},${f(y - h * 1.02)} ${f(x + w * 0.32)},${f(y - h * 1.02)} ${f(x + w / 2)},${f(y)} Z`, paint) + def;
 }
 
-/** The one marigold light: the sun, laid in with a loaded brush (a pale core, broad warm strokes, a darker rim away from the light) and its glow on everything near it. */
+/** A bank of morning cloud, long and low: overlapping soft masses, bright on top and lost into the sky below. */
+export function cloud(x, y, s, fill = C.stock[0]) {
+  const id = uid("c"), puffs = [[-1.55, -0.2, 1.0, 0.24], [-0.75, -0.42, 0.95, 0.42], [0.1, -0.52, 1.0, 0.52], [0.95, -0.36, 0.95, 0.36], [1.7, -0.18, 0.85, 0.2], [0, -0.14, 2.3, 0.2]];
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(y - 1.05 * s)}" x2="0" y2="${f(y + 0.1 * s)}"><stop offset="0" stop-color="${fill}"/><stop offset=".55" stop-color="${fill}" stop-opacity=".82"/><stop offset="1" stop-color="${fill}" stop-opacity="0"/></linearGradient>` +
+    g(puffs.map(([dx, dy, rx, ry]) => ellipse(x + dx * s, y + dy * s, rx * s, ry * s, `url(#${id})`)), { filter: "url(#blur2)" });
+}
+
+/** The one marigold light: a low sun, pale at the heart and marigold at the rim, its edge lost in its own glow. */
 export function sun(x, y, r, { halo = 1 } = {}) {
   const id = uid("sun");
-  const arc = (x0, y0, cx, cy, x1, y1, colour, w, op) => stroke(`M${f(x + x0 * r)},${f(y + y0 * r)} Q${f(x + cx * r)},${f(y + cy * r)} ${f(x + x1 * r)},${f(y + y1 * r)}`, colour, w * r, { opacity: op, filter: "url(#blur1)" });
   return g([
-    `<radialGradient id="${id}" cx="40%" cy="38%" r="64%"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".42" stop-color="#FBD980"/><stop offset=".8" stop-color="${C.marigold}"/><stop offset="1" stop-color="#E8962E"/></radialGradient>`,
+    `<radialGradient id="${id}" cx="47%" cy="46%" r="56%"><stop offset="0" stop-color="#FFF8E4"/><stop offset=".5" stop-color="#FEE7AC"/><stop offset=".85" stop-color="#FBCF82"/><stop offset="1" stop-color="#F9C46F"/></radialGradient>`,
     halo ? circle(x, y, r * 2.7, "#FFE1A3", { opacity: 0.5 * halo, filter: "url(#glow)" }) : "",
-    halo ? circle(x, y, r * 1.5, "#FFEBC0", { opacity: 0.4 * halo, filter: "url(#soft)" }) : "",
+    halo ? circle(x, y, r * 1.5, "#FFE3A8", { opacity: 0.55 * halo, filter: "url(#soft)" }) : "",
     circle(x, y, r, `url(#${id})`, { filter: "url(#blur2)" }),
-    arc(-0.62, -0.3, -0.1, -0.62, 0.48, -0.42, "#FFF3CF", 0.17, 0.6),
-    arc(-0.66, 0.08, 0.0, -0.22, 0.62, -0.02, "#FDE4A4", 0.15, 0.45),
-    arc(-0.38, 0.5, 0.2, 0.62, 0.68, 0.3, "#E8962E", 0.13, 0.42),
-    arc(0.3, -0.72, 0.68, -0.4, 0.74, 0.1, "#F0A53E", 0.1, 0.35),
   ]);
 }
 
-/** A winding ribbon of card: a road along a centre line, `w0` wide at its start and `w1` at its end. */
+/**
+ * A winding road along a centre line, `w0` wide at its start and `w1` at its end. Each side is the
+ * centre line moved out by half the width, less any point the road itself covers, which is where the
+ * inside of a tight bend would otherwise grow a barb.
+ */
 export function road(centre, w0, w1, fill, { edge, upto = 1, dash = true, wrap = laid } = {}) {
-  const n = 48, left = [], right = [];
+  const n = 48 * (centre.length - 1);
   let p = sampleSpline(centre, n);
   if (upto < 1) {
     const m = upto * n, k = Math.floor(m), u = m - k, a = p[k], b = p[Math.min(n, k + 1)];
     p = [...p.slice(0, k + 1), [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]];
   }
-  for (let i = 0; i < p.length; i++) {
-    const last = p.length - 1, [x, y] = p[i], [x2, y2] = p[Math.min(last, i + 1)], [x0, y0] = p[Math.max(0, i - 1)];
-    const along = Math.min(i, upto * n) / n, dx = x2 - x0, dy = y2 - y0, len = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * along) / 2;
-    left.push([x - (dy / len) * w, y + (dx / len) * w]);
-    right.push([x + (dy / len) * w, y - (dx / len) * w]);
-  }
-  const body = path(`M${left.map(([x, y]) => `${f(x)},${f(y)}`).join(" L")} L${right.reverse().map(([x, y]) => `${f(x)},${f(y)}`).join(" L")} Z`, fill);
-  const mark = edge ? stroke(smooth(p), edge, Math.max(1, (w0 + w1) * 0.01), dash ? { "stroke-dasharray": `${f((w0 + w1) * 0.06)} ${f((w0 + w1) * 0.07)}`, opacity: 0.6 } : { opacity: 0.6 }) : "";
-  return wrap(g([body, mark]));
+  const last = p.length - 1, half = p.map((_, i) => (w0 + (w1 - w0) * (Math.min(i, upto * n) / n)) / 2);
+  const side = (s) => p.map(([x, y], i) => {
+    const [x0, y0] = p[Math.max(0, i - 1)], [x2, y2] = p[Math.min(last, i + 1)], len = Math.hypot(x2 - x0, y2 - y0) || 1;
+    return [x - ((s * (y2 - y0)) / len) * half[i], y + ((s * (x2 - x0)) / len) * half[i]];
+  }).filter(([x, y]) => p.every(([cx, cy], k) => Math.hypot(x - cx, y - cy) > half[k] - 0.6));
+  const outline = [...side(1), ...side(-1).reverse()];
+  const mark = edge ? stroke(smooth(p.filter((_, i) => i % 8 === 0 || i === last)), edge, Math.max(1, (w0 + w1) * 0.01), dash ? { "stroke-dasharray": `${f((w0 + w1) * 0.06)} ${f((w0 + w1) * 0.07)}`, opacity: 0.6 } : { opacity: 0.6 }) : "";
+  return wrap(g([path(`M${outline.map(([x, y]) => `${f(x)},${f(y)}`).join(" L")} Z`, fill), mark]));
 }
 
-/** A tree: a tapering trunk and a crown of overlapping masses, lit from the upper left, with its shadow on the ground. */
+/**
+ * A tree: a tapering trunk and a crown laid in with dabs of leaf over its masses, warm and light at
+ * the upper left, deep in the lower right and underneath, with its shadow on the ground.
+ */
 export function tree(x, y, h, crown = C.green[3], trunk = C.wood[3], { wrap = cut } = {}) {
-  const w = h * 0.08, cr = h * 0.3;
-  const dk = mix(crown, C.shadow, 0.26), md = mix(crown, C.shadow, 0.1), lt = mix(crown, "#FFF6E0", 0.16);
+  const w = h * 0.08, cr = h * 0.3, r = rng(Math.round(x * 3 + y * 7 + h) + 5);
+  const deep = mix(crown, C.shadow, 0.42), dk = mix(crown, C.shadow, 0.24), lt = mix(crown, "#FFF1CC", 0.2), hi = mix(crown, "#FFE9B0", 0.36);
+  const masses = [[0.5, -0.5, 0.82, 0.62], [-0.48, -0.55, 0.78, 0.58], [0.12, -0.73, 0.88, 0.68], [-0.34, -0.78, 0.56, 0.44], [0.42, -0.64, 0.6, 0.46]];
+  // A bigger crown takes more dabs, each smaller against it.
+  const dabs = [], count = Math.round(Math.max(26, Math.min(220, h * 0.75))), leaf = 1.15 * Math.sqrt(64 / Math.max(40, count));
+  for (let i = 0; i < count; i++) {
+    const [mx, my, rx, ry] = masses[i % masses.length], a = r() * 2 * Math.PI, k = Math.sqrt(r()) * 1.06;
+    const dx = (mx + Math.cos(a) * rx * k) * cr, dy = my * h + Math.sin(a) * ry * k * cr;
+    // How far the dab faces the light, from the crown's middle toward the upper left.
+    const lit = (-dx / cr - (dy + 0.64 * h) / (0.8 * cr)) * 0.5 + (r() - 0.5) * 0.5;
+    const tone = lit > 0.62 ? hi : lit > 0.25 ? lt : lit > -0.2 ? crown : lit > -0.6 ? dk : deep, size = cr * leaf * (0.13 + 0.1 * r());
+    dabs.push([lit, ellipse(x + dx, y + dy, size * 1.25, size * 0.8, mix(tone, r() < 0.5 ? C.shadow : "#FFF1CC", 0.1 * r()), { transform: rot((r() - 0.5) * 90, x + dx, y + dy) })]);
+  }
+  dabs.sort((a, b) => a[0] - b[0]);
   return g([
-    ellipse(x + h * 0.08, y + h * 0.01, h * 0.24, h * 0.032, C.shadow, { opacity: 0.2, filter: "url(#blur1)" }),
+    ellipse(x + h * 0.1, y + h * 0.01, h * 0.27, h * 0.036, C.shadow, { opacity: 0.26, filter: "url(#blur1)" }),
     wrap(g([
-      path(`M${f(x - w * 0.75)},${f(y)} L${f(x - w * 0.3)},${f(y - h * 0.62)} L${f(x + w * 0.3)},${f(y - h * 0.62)} L${f(x + w * 0.8)},${f(y)} Z`, trunk),
-      path(`M${f(x + w * 0.1)},${f(y)} L${f(x + w * 0.1)},${f(y - h * 0.6)} L${f(x + w * 0.3)},${f(y - h * 0.62)} L${f(x + w * 0.8)},${f(y)} Z`, mix(trunk, C.shadow, 0.3)),
-      ellipse(x + cr * 0.5, y - h * 0.5, cr * 0.82, cr * 0.64, dk),
-      ellipse(x - cr * 0.48, y - h * 0.55, cr * 0.78, cr * 0.6, md),
-      ellipse(x + cr * 0.12, y - h * 0.73, cr * 0.9, cr * 0.7, crown),
-      ellipse(x - cr * 0.36, y - h * 0.8, cr * 0.56, cr * 0.44, lt),
-      ellipse(x + cr * 0.42, y - h * 0.62, cr * 0.46, cr * 0.36, md),
+      path(`M${f(x - w * 0.75)},${f(y)} Q${f(x - w * 0.25)},${f(y - h * 0.2)} ${f(x - w * 0.3)},${f(y - h * 0.62)} L${f(x + w * 0.3)},${f(y - h * 0.62)} Q${f(x + w * 0.25)},${f(y - h * 0.2)} ${f(x + w * 0.8)},${f(y)} Z`, trunk),
+      path(`M${f(x + w * 0.1)},${f(y)} L${f(x + w * 0.1)},${f(y - h * 0.6)} L${f(x + w * 0.3)},${f(y - h * 0.62)} Q${f(x + w * 0.25)},${f(y - h * 0.2)} ${f(x + w * 0.8)},${f(y)} Z`, mix(trunk, C.shadow, 0.36)),
+      ...masses.map(([mx, my, rx, ry], i) => ellipse(x + mx * cr, y + my * h, rx * cr, ry * cr, i === 0 ? deep : i === 2 || i === 3 ? crown : dk)),
+      ...dabs.map(([, m]) => m),
     ])),
   ]);
 }
@@ -545,16 +558,25 @@ export function house(x, y, w, wall, roof, lit, doorFill) {
   ]));
 }
 
-/** A rock in the road: the obstacle, in burgundy card. */
+/** A boulder in the road: the obstacle, in burgundy, its planes turning from the light into shadow. */
 export function rock(x, y, w) {
-  const h = w * 0.62, X = (a) => f(x + a * w), Y = (b) => f(y - b * h);
-  const top = mix(C.burgundy, "#FFF6E0", 0.18), under = mix(C.burgundy, C.shadow, 0.44);
+  const h = w * 0.62, P = (a, b) => `${f(x + a * w)},${f(y - b * h)}`, id = uid("rock");
+  const lit = mix(C.burgundy, "#FFE3C4", 0.3), mid = mix(C.burgundy, "#FFE3C4", 0.1), under = mix(C.burgundy, C.shadow, 0.5), deep = mix(C.burgundy, C.shadow, 0.68);
+  const shape = `M${P(-0.5, 0)} C${P(-0.55, 0.2)} ${P(-0.5, 0.42)} ${P(-0.41, 0.56)} C${P(-0.37, 0.74)} ${P(-0.25, 0.84)} ${P(-0.14, 0.95)} C${P(-0.02, 1.04)} ${P(0.12, 0.99)} ${P(0.2, 0.9)} C${P(0.32, 0.84)} ${P(0.38, 0.68)} ${P(0.43, 0.5)} C${P(0.52, 0.36)} ${P(0.53, 0.14)} ${P(0.47, 0)} Z`;
+  const plane3 = (d, fill, o = 1) => path(d, fill, { opacity: o, filter: "url(#blur2)" });
+  const crack = (d, o) => stroke(d, deep, w * 0.008, { opacity: o, filter: "url(#blur1)" });
   return g([
-    ellipse(x + w * 0.1, y + h * 0.02, w * 0.58, h * 0.1, C.shadow, { opacity: 0.26, filter: "url(#blur2)" }),
+    ellipse(x + w * 0.12, y + h * 0.02, w * 0.62, h * 0.11, C.shadow, { opacity: 0.34, filter: "url(#blur2)" }),
+    `<clipPath id="${id}"><path d="${shape}"/></clipPath>`,
     raised(g([
-      path(`M${X(-0.5)},${Y(0)} C${X(-0.54)},${Y(0.45)} ${X(-0.32)},${Y(1.02)} ${X(0.02)},${Y(1)} C${X(0.3)},${Y(0.98)} ${X(0.52)},${Y(0.62)} ${X(0.48)},${Y(0.22)} C${X(0.47)},${Y(0.05)} ${X(0.3)},${Y(0)} ${X(0)},${Y(0)} Z`, C.burgundy),
-      path(`M${X(-0.44)},${Y(0.5)} C${X(-0.32)},${Y(0.95)} ${X(0.04)},${Y(1.01)} ${X(0.2)},${Y(0.88)} C${X(0.08)},${Y(0.74)} ${X(-0.2)},${Y(0.58)} ${X(-0.44)},${Y(0.5)} Z`, top),
-      path(`M${X(-0.48)},${Y(0.12)} C${X(-0.2)},${Y(0.2)} ${X(0.26)},${Y(0.24)} ${X(0.48)},${Y(0.22)} C${X(0.47)},${Y(0.05)} ${X(0.3)},${Y(0)} ${X(0)},${Y(0)} L${X(-0.5)},${Y(0)} Z`, under),
+      path(shape, C.burgundy),
+      g([
+        plane3(`M${P(-0.44, 0.5)} L${P(-0.16, 0.98)} L${P(0.16, 0.94)} L${P(0.04, 0.66)} L${P(-0.2, 0.52)} Z`, lit, 0.85),
+        plane3(`M${P(-0.55, 0.05)} L${P(-0.44, 0.52)} L${P(-0.2, 0.5)} L${P(-0.24, 0.12)} Z`, mid),
+        plane3(`M${P(0.04, 0.66)} L${P(0.2, 0.95)} L${P(0.48, 0.5)} L${P(0.56, 0)} L${P(0.18, 0)} Z`, under, 0.9),
+        plane3(`M${P(-0.56, -0.05)} L${P(-0.5, 0.1)} L${P(0, 0.16)} L${P(0.55, 0.12)} L${P(0.55, -0.05)} Z`, deep, 0.85),
+        crack(`M${P(0.04, 0.68)} Q${P(0.12, 0.44)} ${P(0.08, 0.2)}`, 0.6), crack(`M${P(-0.22, 0.52)} Q${P(-0.17, 0.34)} ${P(-0.22, 0.18)}`, 0.45), crack(`M${P(0.24, 0.6)} L${P(0.34, 0.42)}`, 0.4),
+      ], { "clip-path": `url(#${id})` }),
     ])),
   ]);
 }
@@ -622,23 +644,38 @@ export function field(x0, x1, y0, y1, fill, { tick, seed = 1, gap = 22, wrap = l
   return wrap(g(bits));
 }
 
-/** A small tractor facing right, as a flat cut silhouette with a lighter cab; y is the ground. */
+/** A small tractor facing right: treaded tyres lit from the upper left, a dark cab, a bonnet with its shadow side; y is the ground. */
 export function tractor(x, y, s, body, cab) {
-  const wheel = (cx, cy, r) => g([circle(cx, cy, r, C.night[2]), circle(cx, cy, r * 0.7, C.stock[5]), circle(cx, cy, r * 0.3, C.stock[2])]);
-  return cut(g([
-    rect(x - 78 * s, y - 136 * s, 76 * s, 9 * s, cab),
-    rect(x - 74 * s, y - 128 * s, 6 * s, 66 * s, cab), rect(x - 12 * s, y - 128 * s, 6 * s, 66 * s, cab),
-    rect(x - 68 * s, y - 122 * s, 56 * s, 50 * s, C.cool[1], { opacity: 0.85 }),
-    rect(x + 46 * s, y - 116 * s, 7 * s, 36 * s, C.stock[6]),
-    rrect(x - 84 * s, y - 72 * s, 178 * s, 34 * s, 7 * s, body),
-    path(`M${f(x - 10 * s)},${f(y - 72 * s)} L${f(x + 84 * s)},${f(y - 72 * s)} L${f(x + 94 * s)},${f(y - 54 * s)} L${f(x - 10 * s)},${f(y - 54 * s)} Z`, body),
-    rect(x + 80 * s, y - 64 * s, 16 * s, 18 * s, C.stock[2]),
-    wheel(x - 44 * s, y - 46 * s, 46 * s),
-    wheel(x + 64 * s, y - 26 * s, 26 * s),
-  ]));
+  const dark = mix(body, C.shadow, 0.38), glint = mix(body, "#FFF6E0", 0.4), tyre = C.night[2], X = (a) => x + a * s, Y = (b) => y - b * s;
+  const wheel = (cx, cy, r) => g([
+    ...Array.from({ length: 16 }, (_, i) => rect(cx - r * 0.07, cy - r * 1.05, r * 0.14, r * 0.2, tyre, { transform: rot(i * 22.5 + 6, cx, cy) })),
+    circle(cx, cy, r, tyre),
+    stroke(`M${f(cx - r * 0.84)},${f(cy + r * 0.1)} A${f(r * 0.85)},${f(r * 0.85)} 0 0 1 ${f(cx + r * 0.2)},${f(cy - r * 0.83)}`, mix(tyre, "#FFF6E0", 0.3), r * 0.1, { filter: "url(#blur1)" }),
+    circle(cx, cy, r * 0.6, mix(C.warm[4], C.shadow, 0.2)), circle(cx - r * 0.04, cy - r * 0.04, r * 0.5, C.warm[3]),
+    circle(cx, cy, r * 0.2, mix(C.warm[4], C.shadow, 0.4)), circle(cx - r * 0.03, cy - r * 0.03, r * 0.12, C.stock[2]),
+  ]);
+  return g([
+    ellipse(X(14), Y(-1), 108 * s, 9 * s, C.shadow, { opacity: 0.32, filter: "url(#blur2)" }),
+    cut(g([
+      // The cab: dark inside, one pale reflection across the glass, posts and a roof with its underside in shade.
+      rect(X(-70), Y(126), 60 * s, 62 * s, C.night[1]),
+      poly([[X(-62), Y(66)], [X(-34), Y(124)], [X(-20), Y(124)], [X(-48), Y(66)]], C.cool[1], { opacity: 0.45 }),
+      rect(X(-74), Y(128), 6 * s, 66 * s, body), rect(X(-12), Y(128), 6 * s, 66 * s, dark),
+      rrect(X(-82), Y(139), 84 * s, 12 * s, 4 * s, cab), rect(X(-80), Y(129), 80 * s, 3 * s, dark),
+      // The exhaust rises out of the bonnet, which has a lit top and a grille.
+      rect(X(45), Y(114), 7 * s, 44 * s, C.wood[4]), rect(X(43), Y(118), 11 * s, 6 * s, C.wood[4]),
+      rrect(X(-14), Y(76), 110 * s, 42 * s, 9 * s, body), rect(X(-10), Y(75), 98 * s, 6 * s, glint, { rx: 3 * s }), rect(X(-14), Y(48), 108 * s, 14 * s, dark),
+      ...[0, 1, 2].map((k) => rect(X(56 + k * 9), Y(66), 4 * s, 14 * s, dark)),
+      rrect(X(86), Y(68), 10 * s, 26 * s, 3 * s, dark), circle(X(93), Y(62), 5 * s, C.warm[0]),
+      rect(X(-86), Y(52), 80 * s, 18 * s, dark),
+      wheel(X(64), Y(26), 26 * s), wheel(X(-44), Y(46), 46 * s),
+      // A mudguard over the back wheel.
+      stroke(`M${f(X(-96))},${f(Y(52))} A${f(53 * s)},${f(53 * s)} 0 0 1 ${f(X(6))},${f(Y(66))}`, body, 8 * s),
+    ])),
+  ]);
 }
 
-/** A flat-roofed farmhouse in sun-baked card. */
+/** A flat-roofed farmhouse in sun-baked clay. */
 export function farmhouse(x, y, w, wall, trim, seed = 1) {
   const h = w * 0.6;
   return cut(g([
@@ -661,7 +698,7 @@ export function waterTower(x, y, h, tank, legs) {
   ]));
 }
 
-/** A civic building: a plain classical block with a colonnade and a pediment, in bone card. */
+/** A civic building: a plain classical block with a colonnade and a pediment, in bone. */
 export function civic(x, y, w, { wall = C.stock[1], shade: shadeFill = C.stock[3], columns = 6, lit = false, wrap = cut } = {}) {
   const h = w * 0.42, top = y - h, cw = w * 0.03, gap = (w * 0.76) / (columns - 1), deep = mix(shadeFill, C.shadow, 0.36);
   const bits = [

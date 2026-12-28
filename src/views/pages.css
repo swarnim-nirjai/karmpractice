@@ -111,7 +111,8 @@ html.stack .page .hero__over .display { max-width: 15em; margin: 0 auto; font-si
 .connect .actions { margin-top: 1.6em; }
 
 /* Not found */
-.lost { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 1.8em; }
+.lost { display: flex; flex-wrap: wrap; gap: .5em; margin-top: 1.8em; }
+.lost .btn { padding: 0 1.05em; }
 
 /* The privacy policy and terms of use */
 .legal .display { margin-bottom: .9em; }

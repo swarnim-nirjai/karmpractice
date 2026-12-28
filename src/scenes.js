@@ -19,7 +19,7 @@ export const SCENES = {
     alt: "Oil painting of an open book on a desk whose pages rise into hills and a winding road towards a sunrise."
   },
   homeCropBurning: {
-    file: "karm-home-crop-burning", size: [2000, 1200], phone: [1080, 1350],
+    file: "karm-home-crop-burning", size: [2000, 1200], phone: [1080, 1125],
     alt: "Oil painting of stubble fields where two farmers stand by a tractor, a government building where two officials talk, a locked gate between them, and two researchers laying a bridge across the stream that divides them.",
   },
   homeClosing: {
@@ -27,11 +27,11 @@ export const SCENES = {
     alt: "Oil painting of two armchairs and a teapot with cups on a small table by a tall sunny window.",
   },
   doorClosed: {
-    file: "karm-locked-door-closed", size: [2000, 1200], phone: [1080, 1350],
+    file: "karm-locked-door-closed", size: [2000, 1200], phone: [1080, 1215],
     alt: "Painted dining room with a long table laid for a meal, four guests seated along it and waiting, and a tall burgundy door at the back locked with a padlock.",
   },
   doorOpen: {
-    file: "karm-locked-door-open", size: [2000, 1200], phone: [1080, 1350],
+    file: "karm-locked-door-open", size: [2000, 1200], phone: [1080, 1215],
     alt: "The same painted dining room with the door now open, two more guests coming in through it, daylight flowing in across the floor and a path leading away outside.",
   },
   karmClosing: {
@@ -39,15 +39,15 @@ export const SCENES = {
     alt: "Painted winding road over the hills: two people confer over papers at the milestone, a man by the signpost reads its boards, and at the lit house someone waves a traveller in.",
   },
   storyBefore: {
-    file: "karm-story-1-before", size: [1800, 1200], phone: [1080, 1350],
+    file: "karm-story-1-before", size: [1800, 1200], phone: [1080, 1215],
     alt: "Painted seminar room where a research team of four meets round a table with notebooks and a seedling, one of them standing at a pinboard of notes.",
   },
   storySlows: {
-    file: "karm-story-2-slows", size: [1800, 1200], phone: [1080, 1350],
+    file: "karm-story-2-slows", size: [1800, 1200], phone: [1080, 1215],
     alt: "Painted Punjab countryside: a tractor on a road blocked by a large burgundy rock, three farmers talking on the near side of it and two officials beyond.",
   },
   storyFindsWay: {
-    file: "karm-story-3-finds-way", size: [1800, 1200], phone: [1080, 1350],
+    file: "karm-story-3-finds-way", size: [1800, 1200], phone: [1080, 1215],
     alt: "Painted community centre with its door lit, where a worker hands a visitor a folder; outside, people on the benches, an elder at the notice board, a child and a man in a wheelchair by the road.",
   },
   storiesPanorama: {

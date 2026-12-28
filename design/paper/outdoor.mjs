@@ -5,7 +5,7 @@
  * people on their roads, cut as the figures kit cuts them and sized to the road's width where they
  * stand; the Chat plane and the signpost are empty, as their pages ask for a quiet picture.
  */
-import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, wash, T, f, mix, ease,
+import { C, rng, g, path, rect, circle, ellipse, poly, line, stroke, rrect, cut, raised, far, laid, wash, T, f, mix, ease,
   sky, hills, mound, cloud, sun, road, tree, plane, tufts, openBook, sheet, book, civic, house, signpost, envelope, ribbon, haze } from "./kit.mjs";
 import { person, SKIN, HAIR, CLOTH } from "./figures.mjs";
 
@@ -21,7 +21,7 @@ const TEAM = {
 /* ------------------------------------------------------------------ Home hero: the road beyond the page */
 
 /**
- * A dawn landscape of layered card. In the foreground an open book lies on the desk; a ribbon of
+ * A dawn landscape. In the foreground an open book lies on the desk; a ribbon of
  * paper lifts off its pages and becomes the road, winding over the hills to a small civic
  * building on the far ridge, its windows lit. On the road, the research team setting out: the
  * senior just off the page with his case, the lead and the junior climbing the first bend
@@ -43,9 +43,9 @@ export function hero({ phone = false, t } = {}) {
   const back = [sky(W, H, 860, C.cool[1], "#F6E7CF")];
   back.push(at(sun(760, 700, 86, { halo: 1.2 }), 0, -8 * push));
   // The clouds sit outside the phone's crop (x 550 to 1850), drift included, so no fragment of them shows at its edges.
-  back.push(...[[330, 470, 70, 0], [2110, 420, 86, 2]].map(([x, y, s, ph], i) => at(far(cloud(x, y, s, C.stock[0])), 22 * wave(1, ph), 0)));
+  back.push(...[[330, 470, 70, 0], [2110, 420, 86, 2]].map(([x, y, s, ph], i) => at(laid(cloud(x, y, s, C.stock[0])), 22 * wave(1, ph), 0)));
   // The far ridge, in slate; the civic building sits on it at the road's end, with a few blocks of a town.
-  back.push(far(hills({ W, y: 905, amp: 26, fill: C.cool[2], seed: 9, bottom: 2600, n: 9, lift: -40 })));
+  back.push(laid(hills({ W, y: 905, amp: 26, fill: C.cool[2], seed: 9, bottom: 2600, n: 9, lift: -40 })));
   back.push(far(g([
     rect(1455, 862, 70, 42, C.cool[2]), rect(1535, 870, 48, 34, C.cool[3]), rect(1150, 868, 56, 36, C.cool[2]), rect(1218, 878, 40, 26, C.cool[3]),
   ])));
@@ -54,16 +54,16 @@ export function hero({ phone = false, t } = {}) {
 
   // The middle hills, in sage greys, with a few trees along their crests: each about two people
   // tall for where it stands, against the walkers at the same depth.
-  const mid = [cut(hills({ W, y: 960, amp: 34, fill: C.green[1], seed: 14, bottom: 2600, n: 10, lift: -40 }))];
+  const mid = [laid(hills({ W, y: 960, amp: 34, fill: C.green[1], seed: 14, bottom: 2600, n: 10, lift: -40 }))];
   const r = rng(41);
   for (const x of [250, 330, 2010, 2130, 2260]) mid.push(tree(x, 962 + (r() - 0.5) * 20, 90 + r() * 30, C.green[3], C.wood[3], { wrap: far }));
-  mid.push(cut(hills({ W, y: 1050, amp: 36, fill: C.green[2], seed: 23, bottom: 2600, n: 9, lift: -70 })));
+  mid.push(laid(hills({ W, y: 1050, amp: 36, fill: C.green[2], seed: 23, bottom: 2600, n: 9, lift: -70 })));
   // (The trees at 480 and 1915 stand outside the phone's crop, so no crown is sliced by its edge.)
   for (const x of [480, 640, 1760, 1915]) mid.push(tree(x, 1052 + (r() - 0.5) * 24, 130 + r() * 30, C.green[4], C.wood[3]));
   mid.push(haze(-W, -H, 3 * W, 3 * H, "#F6E7CF", 0.1));
 
-  // The near slopes, warmer, and the road: a ribbon of card lifting from the book and winding to the building.
-  const near = [cut(hills({ W, y: 1150, amp: 40, fill: C.green[3], seed: 37, bottom: 2600, n: 9, lift: -90 }))];
+  // The near slopes, warmer, and the road: a ribbon lifting from the book and winding to the building.
+  const near = [laid(hills({ W, y: 1150, amp: 40, fill: C.green[3], seed: 37, bottom: 2600, n: 9, lift: -90 }))];
   near.push(road([[520, 1330], [700, 1250], [980, 1190], [820, 1090], [1040, 1010], [1260, 975], [1300, 930]], 170, 22, C.stock[1], { edge: C.stock[4] }));
   near.push(tufts([[300, 1200, 26], [1500, 1130, 20], [1960, 1180, 26], [1120, 1098, 14], [2200, 1120, 18]], C.green[5]));
   for (const x of [1560, 1650]) near.push(tree(x, 1140 + (r() - 0.5) * 20, 190 + r() * 40, C.green[5], C.wood[4]));
@@ -121,14 +121,14 @@ export function closingRoad({ phone = false } = {}) {
   const W = 2400, H = 900;
   const back = [sky(W, H, 520, C.cool[1], "#F3E6D0")];
   back.push(sun(380, 300, 66, { halo: 1 }));
-  back.push(far(cloud(500, 170, 60)), far(cloud(1500, 210, 44)));
-  back.push(far(hills({ W, y: 470, amp: 30, fill: C.cool[2], seed: 4, bottom: 1800, n: 9 })));
+  back.push(laid(cloud(500, 170, 60)), laid(cloud(1500, 210, 44)));
+  back.push(laid(hills({ W, y: 470, amp: 30, fill: C.cool[2], seed: 4, bottom: 1800, n: 9 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F3E6D0", 0.22));
-  const land = [cut(hills({ W, y: 560, amp: 28, fill: C.green[1], seed: 7, bottom: 1800, n: 9 }))];
+  const land = [laid(hills({ W, y: 560, amp: 28, fill: C.green[1], seed: 7, bottom: 1800, n: 9 }))];
   const r = rng(5);
   for (const x of [120, 260, 560, 760, 1480, 1720, 2330]) land.push(tree(x, 562, 70 + r() * 26, C.green[3], C.wood[3], { wrap: far }));
-  land.push(cut(hills({ W, y: 690, amp: 26, fill: C.green[2], seed: 12, bottom: 1800, n: 8 })));
-  land.push(cut(hills({ W, y: 830, amp: 22, fill: C.green[3], seed: 30, bottom: 1800, n: 8 })));
+  land.push(laid(hills({ W, y: 690, amp: 26, fill: C.green[2], seed: 12, bottom: 1800, n: 8 })));
+  land.push(laid(hills({ W, y: 830, amp: 22, fill: C.green[3], seed: 30, bottom: 1800, n: 8 })));
   const way = [road([[-60, 960], [260, 820], [640, 760], [960, 700], [1300, 690], [1600, 640], [1830, 612], [1990, 598]], 190, 40, C.stock[1], { edge: C.stock[4] })];
   way.push(house(2040, 600, 150, C.stock[1], C.cool[4], C.marigold, C.wood[3]));
   way.push(tree(2170, 604, 170, C.sage, C.wood[3]));
@@ -138,7 +138,7 @@ export function closingRoad({ phone = false } = {}) {
   way.push(tufts([[120, 868, 24], [640, 878, 20], [1500, 870, 22], [2300, 874, 24], [1060, 790, 14], [1760, 700, 14]], C.green[5]));
   // The people, far to near, each as tall as the road is wide where they stand; the greeter on the
   // ground at the house's near corner, where the road ends, clear of its wall so she stands rather
-  // than sticks to the card; the pair at the milestone turned to each other over the papers.
+  // than sticks to it; the pair at the milestone turned to each other over the papers.
   way.push(
     person(1938, 610, 56, { face: -1, pose: "wave", skin: SKIN[1], hairStyle: "bun", top: CLOTH.sage, bottom: CLOTH.stone }),
     person(1898, 612, 60, { face: 1, pose: "walk", phase: 0.3, skin: SKIN[2], hairStyle: "short", top: CLOTH.slate, bottom: CLOTH.navy, prop: "bag", propFill: CLOTH.clay }),
@@ -157,12 +157,12 @@ function closingRoadPhone() {
   const W = 1080, H = 1100;
   const back = [sky(W, H, 430, C.cool[1], "#F3E6D0")];
   back.push(sun(230, 260, 58));
-  back.push(far(cloud(220, 160, 44)), far(cloud(760, 110, 34)));
-  back.push(far(hills({ W, y: 400, amp: 26, fill: C.cool[2], seed: 4, bottom: 2000, n: 5 })));
+  back.push(laid(cloud(220, 160, 44)), laid(cloud(760, 110, 34)));
+  back.push(laid(hills({ W, y: 400, amp: 26, fill: C.cool[2], seed: 4, bottom: 2000, n: 5 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F3E6D0", 0.22));
-  const land = [cut(hills({ W, y: 470, amp: 22, fill: C.green[1], seed: 7, bottom: 2000, n: 5 }))];
-  land.push(cut(hills({ W, y: 700, amp: 30, fill: C.green[2], seed: 12, bottom: 2000, n: 5 })));
-  land.push(cut(hills({ W, y: 960, amp: 26, fill: C.green[3], seed: 30, bottom: 2000, n: 5 })));
+  const land = [laid(hills({ W, y: 470, amp: 22, fill: C.green[1], seed: 7, bottom: 2000, n: 5 }))];
+  land.push(laid(hills({ W, y: 700, amp: 30, fill: C.green[2], seed: 12, bottom: 2000, n: 5 })));
+  land.push(laid(hills({ W, y: 960, amp: 26, fill: C.green[3], seed: 30, bottom: 2000, n: 5 })));
   const way = [road([[120, 1180], [420, 1010], [640, 900], [470, 760], [560, 620], [720, 520], [800, 478]], 200, 36, C.stock[1], { edge: C.stock[4] })];
   way.push(house(860, 482, 130, C.stock[1], C.cool[4], C.marigold, C.wood[3]));
   way.push(tree(970, 486, 130, C.sage, C.wood[3]));
@@ -186,21 +186,21 @@ function closingRoadPhone() {
 /**
  * The horizon sits at 55% of the height: a cool far ridge just above the ground, two slopes of
  * sage below it, the open envelope at the foot of the frame and the plane climbing out of the top
- * right, a short ribbon of card trailing behind it. The phone crop (6:5) keeps the envelope,
+ * right, a short ribbon trailing behind it. The phone crop (6:5) keeps the envelope,
  * with air to its left, and the plane both in frame.
  */
 export function chatPlane() {
   const W = 1600, H = 900;
   const back = [sky(W, H, 480, C.cool[1], "#F3E6D0")];
   back.push(sun(300, 170, 50));
-  back.push(far(cloud(640, 220, 50)), far(cloud(1120, 140, 60)), far(cloud(1440, 300, 36)));
-  back.push(far(hills({ W, y: 500, amp: 26, fill: C.cool[2], seed: 3, bottom: 1400, n: 6 })));
-  back.push(far(hills({ W, y: 548, amp: 18, fill: mix(C.cool[2], C.green[1], 0.5), seed: 11, bottom: 1400, n: 6 })));
+  back.push(laid(cloud(640, 220, 50)), laid(cloud(1120, 140, 60)), laid(cloud(1440, 300, 36)));
+  back.push(laid(hills({ W, y: 500, amp: 26, fill: C.cool[2], seed: 3, bottom: 1400, n: 6 })));
+  back.push(laid(hills({ W, y: 548, amp: 18, fill: mix(C.cool[2], C.green[1], 0.5), seed: 11, bottom: 1400, n: 6 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F3E6D0", 0.2));
-  back.push(cut(hills({ W, y: 610, amp: 24, fill: C.green[1], seed: 8, bottom: 1400, n: 6 })));
-  back.push(cut(hills({ W, y: 720, amp: 24, fill: C.green[2], seed: 15, bottom: 1400, n: 5 })));
-  back.push(cut(hills({ W, y: 830, amp: 18, fill: C.green[3], seed: 21, bottom: 1400, n: 5 })));
-  back.push(tufts([[700, 760, 16], [1020, 846, 16], [1320, 836, 18], [1540, 758, 14], [900, 652, 12]], C.green[5]));
+  back.push(laid(hills({ W, y: 610, amp: 24, fill: C.green[1], seed: 8, bottom: 1400, n: 6 })));
+  back.push(laid(hills({ W, y: 720, amp: 24, fill: C.green[2], seed: 15, bottom: 1400, n: 5 })));
+  back.push(laid(hills({ W, y: 830, amp: 18, fill: C.green[3], seed: 21, bottom: 1400, n: 5 })));
+  back.push(tufts([[700, 760, 16], [1020, 846, 16], [1390, 842, 18], [1540, 758, 14], [900, 652, 12]], C.green[5]));
   back.push(envelope(170, 860, 400));
   // The ribbon trails the plane for about half the way back to the envelope, a little wider than it was.
   const flight = [
@@ -224,20 +224,18 @@ export function chatPlane() {
 export function signpostScene() {
   const W = 1600, H = 1000;
   const back = [sky(W, H, 530, C.cool[1], "#F3E6D0")];
-  back.push(sun(800, 170, 48));
-  back.push(far(cloud(320, 240, 52)), far(cloud(1260, 190, 60)));
-  back.push(far(hills({ W, y: 550, amp: 30, fill: C.cool[2], seed: 5, bottom: 1600, n: 6 })));
+  // The sun to the left, clear of the post; one bank of cloud either side.
+  back.push(sun(480, 230, 50));
+  back.push(laid(cloud(700, 130, 46)), laid(cloud(1250, 200, 60)));
+  back.push(laid(hills({ W, y: 550, amp: 30, fill: C.cool[2], seed: 5, bottom: 1600, n: 6 })));
   back.push(haze(-W, -H, 3 * W, 3 * H, "#F3E6D0", 0.2));
-  back.push(cut(hills({ W, y: 620, amp: 24, fill: C.green[1], seed: 2, bottom: 1600, n: 6 })));
-  // A road comes out from behind the hill on the right and winds up to the ridge, outside the phone's crop.
-  back.push(road([[1500, 1000], [1400, 860], [1480, 770], [1400, 690], [1440, 636]], 80, 12, C.stock[1]));
-  const hill = [cut(mound(800, 1010, 1820, 377, C.green[2])), cut(mound(800, 1010, 1430, 300, C.green[3]))];
-  hill.push(cut(hills({ W, y: 930, amp: 31, fill: C.green[4], seed: 21, bottom: 1600, n: 6 })));
+  back.push(laid(hills({ W, y: 620, amp: 24, fill: C.green[1], seed: 2, bottom: 1600, n: 6 })));
+  const hill = [laid(mound(800, 1200, 3000, 625, C.green[2])), laid(mound(800, 1200, 2300, 549, C.green[3]))];
   hill.push(tufts([[500, 790, 23], [1090, 784, 26], [230, 940, 31], [1380, 934, 31]], C.green[5]));
   const post = [signpost(800, 724, 468, C.wood, [
     [1, 0.94, 0.3, -7, C.wood[0]], [-1, 0.8, 0.28, 5, C.wood[1]], [1, 0.65, 0.25, 9, C.wood[1]], [-1, 0.5, 0.3, -5, C.wood[0]], [1, 0.36, 0.22, -3, C.wood[0]],
   ])];
-  post.push(plane(1080, 200, 36, -1, 16));
+  post.push(plane(1120, 330, 36, 1, -14));
   return {
     W, H,
     phone: [300, -60, 1000, 1111],
